@@ -1,0 +1,6 @@
+Comando: .venv/Scripts/python.exe -m unittest discover -s tests -v
+Resultado observado: Ran 43 tests in 4.996s / OK / código de salida 0.
+Sin llamadas reales a Groq ni lectura de credenciales reales.
+Errores HTTP controlados, cuerpos malformados, datos no expuestos,
+persistencia previa intacta, resultado previo etiquetado y pestaña activa conservada.
+La causa del rechazo real de REC-0003 no fue reproducida en esta sesión.

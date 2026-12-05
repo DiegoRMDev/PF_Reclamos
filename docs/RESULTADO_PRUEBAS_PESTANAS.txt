@@ -1,0 +1,9 @@
+Comando: .venv/Scripts/python.exe -m unittest discover -s tests -v
+Resultado: Ran 39 tests in 4.083s / OK / código de salida 0.
+Las pruebas de interfaz verifican estado de sesión e índice activo enviado al navegador:
+- Datos del reclamo: recargas sucesivas, selección conservada.
+- Asistencia con IA: análisis, motivos, generación, revisión, validación y consulta original.
+- Seguimiento e historial: validación, inicio de atención, resolución y reapertura.
+- Error de API: mantiene la selección de IA, sin modificar el caso.
+Consultas de IA simuladas; sin credenciales reales ni llamadas al proveedor.
+Inspección visual del navegador no disponible en esta sesión.

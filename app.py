@@ -6,6 +6,8 @@ import sqlite3
 
 import streamlit as st
 from reclamos.importer import csv_template, import_csv, parse_csv
+from reclamos.ai_ui import render_ai
+from reclamos.feedback import notify_success, show_error, show_notice
 from reclamos.store import (ESTADOS, LIMA, PRODUCTOS, get_history, initialize,
                             list_claims, register, update_status)
 
@@ -16,13 +18,6 @@ DB_PATH = Path(os.environ.get("RECLAMOS_DB", str(Path(__file__).parent / "data" 
 def local_date(value):
     """Presenta las fechas almacenadas en UTC usando la hora de Lima."""
     return datetime.fromisoformat(value).astimezone(LIMA).strftime("%d/%m/%Y %H:%M") if value else "—"
-
-
-def show_notice():
-    """Muestra la confirmación después de recargar los datos de una acción exitosa."""
-    notice = st.session_state.pop("notice", None)
-    if notice:
-        st.success(notice)
 
 
 def render_registration():
@@ -42,7 +37,7 @@ def render_registration():
         try:
             code = register(DB_PATH, customer, order, product, description)
         except ValueError as error:
-            st.error(str(error))
+            show_error(str(error))
         else:
             st.session_state["notice"] = f"Reclamo {code} registrado. Puedes revisarlo en Consultar reclamos."
             st.rerun()
@@ -66,7 +61,7 @@ def render_import():
     try:
         rows = parse_csv(payload)
     except ValueError as error:
-        st.error(str(error))
+        show_error(str(error))
         st.info("Corrige el archivo. No se importó ninguna fila.")
         return
     st.caption(f"Vista previa: {len(rows)} filas válidas. Todavía no se han guardado.")
@@ -78,18 +73,21 @@ def render_import():
         try:
             result = import_csv(DB_PATH, payload)
         except ValueError as error:
-            st.error(str(error))
+            show_error(str(error))
         else:
-            st.success(f"Importados: {len(result['created'])}. Ya registrados, sin volver a cargar: {len(result['skipped'])}.")
+            notify_success(f"Importados: {len(result['created'])}. Ya registrados, sin volver a cargar: {len(result['skipped'])}.")
             if result["created"]:
                 st.dataframe(result["created"], hide_index=True, width="stretch")
             if result["skipped"]:
                 st.write("Códigos que ya estaban registrados: " + ", ".join(result["skipped"]))
 
 
-def render_details(claim):
-    """Muestra el caso y exige una observación para cada acción de seguimiento."""
-    st.markdown(f"### {claim['codigo']} · {claim['estado']}")
+def render_case_data(claim):
+    """Presenta los datos originales del caso seleccionado."""
+    left, right = st.columns(2)
+    left.write(f"Cliente: {claim['referencia_cliente']}")
+    right.write(f"Pedido: {claim['pedido']}")
+    st.write(f"Producto: {claim['producto']}")
     st.markdown("**Descripción original**")
     st.text(claim["descripcion"])
     st.caption(f"Recepción: {local_date(claim['recibido_en'])} · Límite interno: {local_date(claim['limite_en'])}")
@@ -97,6 +95,11 @@ def render_details(claim):
         st.caption(f"Resolución vigente: {local_date(claim['resuelto_en'])}")
     if claim["origen_id"]:
         st.caption(f"Identificador de origen: {claim['origen_id']}")
+
+
+def render_tracking(claim):
+    """Registra acciones justificadas y conserva el historial de atención."""
+    st.subheader("Seguimiento e historial")
     actions = {
         "Pendiente": {"Iniciar atención": "En atención"},
         "En atención": {"Agregar observación": "En atención", "Resolver reclamo": "Resuelto"},
@@ -113,7 +116,7 @@ def render_details(claim):
             update_status(DB_PATH, claim["id"], actions[action], note,
                           expected_version=claim["version"])
         except ValueError as error:
-            st.error(str(error))
+            show_error(str(error))
         else:
             st.session_state["notice"] = f"Seguimiento de {claim['codigo']} guardado."
             st.rerun()
@@ -122,6 +125,21 @@ def render_details(claim):
     st.dataframe([{"Fecha (Lima)": local_date(e["fecha"]), "Acción": e["accion"],
                    "Estado anterior": e["estado_anterior"] or "—", "Estado nuevo": e["estado_nuevo"],
                    "Observación": e["observacion"]} for e in history], hide_index=True, width="stretch")
+
+
+def render_details(claim):
+    """Agrupa el detalle en pestañas sin mezclar IA con acciones de seguimiento."""
+    st.markdown(f"### {claim['codigo']} · {claim['estado']}")
+    # Conserva la pestaña elegida al procesar botones y ejecutar st.rerun().
+    data_tab, ai_tab, tracking_tab = st.tabs(
+        ["Datos del reclamo", "Asistencia con IA", "Seguimiento e historial"],
+        key=f"claim_tabs_{claim['id']}", on_change="rerun")
+    with data_tab:
+        render_case_data(claim)
+    with ai_tab:
+        render_ai(DB_PATH, claim)
+    with tracking_tab:
+        render_tracking(claim)
 
 
 def render_followup():
@@ -136,7 +154,7 @@ def render_followup():
         claims = list_claims(DB_PATH, search, state=None if state == "Todos" else state,
                              date_from=start, date_to=end)
     except ValueError as error:
-        st.error(str(error))
+        show_error(str(error))
         return
     st.caption(f"Coincidencias: {len(claims)} · Fechas en hora de Lima")
     if not claims:
@@ -155,7 +173,7 @@ def main():
     """Prepara la base y la navegación y controla los errores de almacenamiento."""
     st.set_page_config(page_title="Nexo Accesorios · Reclamos", page_icon="📋", layout="wide")
     st.title("Nexo Accesorios")
-    st.caption("Gestión de reclamos · Registro, importación y seguimiento")
+    st.caption("Gestión de reclamos · Registro, seguimiento y asistencia con IA")
     st.sidebar.title("Navegación")
     page = st.sidebar.radio("Sección", ("Registrar reclamo", "Consultar reclamos", "Importar CSV"))
     st.sidebar.caption("Atención al cliente · Nexo Accesorios")
@@ -165,7 +183,7 @@ def main():
         {"Registrar reclamo": render_registration, "Consultar reclamos": render_followup,
          "Importar CSV": render_import}[page]()
     except (sqlite3.Error, OSError):
-        st.error("No se pudo completar la operación con la base de datos. Revisa el acceso y vuelve a consultar el caso antes de reintentar.")
+        show_error("No se pudo completar la operación con la base de datos. Revisa el acceso y vuelve a consultar el caso antes de reintentar.")
 
 
 if __name__ == "__main__":

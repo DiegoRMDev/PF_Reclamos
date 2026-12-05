@@ -1,9 +1,11 @@
-# Nexo Accesorios — módulos 1 y 2
+# Nexo Accesorios — módulos 1, 2 y 3
 
 La guía acordada está en [docs/BORRADOR_PROYECTO.md](docs/BORRADOR_PROYECTO.md). Leerla antes de ampliar el sistema.
 
 ## Estado
-Esta versión implementa registro, validaciones, SQLite, búsqueda, importación CSV, estados, reapertura, historial y filtros. Las funciones principales incluyen comentarios o docstrings breves. IA, automatización, indicadores y reportes se incorporarán en los siguientes tramos. Consultar docs/AVANCE.md para verificaciones realizadas.
+Esta versión implementa registro, SQLite, búsqueda, CSV, estados, historial, filtros y asistencia con Groq: análisis, confirmación de motivos, borrador y revisión. Las funciones principales incluyen comentarios breves. Automatización, indicadores y reportes siguen pendientes. Consultar docs/AVANCE.md para verificaciones; aún no se ha evaluado la precisión real de la IA.
+
+Para este módulo, seguir [docs/GUIA_MODULO3.md](docs/GUIA_MODULO3.md). Crear .env desde .env.example y colocar la clave solo en la computadora local. Compose lo monta como secreto de lectura; no queda en la imagen. Las pruebas y el pipeline no necesitan la clave.
 
 Para actualizar la instalación del módulo 1, seguir [docs/GUIA_MODULO2.md](docs/GUIA_MODULO2.md). Mantener la carpeta Compose y el volumen existentes.
 
@@ -21,10 +23,10 @@ Abrir http://localhost:8501. Los datos se guardan en data/reclamos.db.
 ```powershell
 python -m unittest discover -s tests -v
 ```
-Las pruebas de lógica no requieren Streamlit. Con requirements.txt instalado se ejecutan también tres recorridos de interfaz con AppTest. Total de esta versión: 20 pruebas. Incluyen migración del módulo 1, persistencia, validaciones, importación y duplicados, rechazo de archivos incorrectos, filtros, resolución, reapertura y reversión de transacciones ante fallos. Sin Streamlit se omiten explícitamente los tres recorridos de interfaz. No sustituyen la comprobación visual.
+Instalar requirements.txt antes de ejecutar la suite completa. Las 38 pruebas incluyen los módulos anteriores y la asistencia con respuestas controladas, configuración local, fallos de API, revisión humana y regresiones del primer caso real. No hacen consultas reales a Groq ni demuestran precisión semántica del modelo. No sustituyen la comprobación visual ni la evaluación con casos reservados.
 
 ## Docker
-Con Docker Desktop iniciado, desde esta carpeta:
+Con Docker Desktop iniciado y .env creado desde .env.example, desde esta carpeta (el archivo debe existir incluso si la clave está vacía):
 ```powershell
 docker compose up --build -d
 ```

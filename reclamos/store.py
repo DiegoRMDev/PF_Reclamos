@@ -63,6 +63,9 @@ def initialize(db_path):
             FROM reclamos r
             WHERE NOT EXISTS (SELECT 1 FROM historial h WHERE h.reclamo_id = r.id)""",
             (utc_now().isoformat(),))
+        # Las tablas de IA se agregan sin cambiar los reclamos ni sus estados.
+        from reclamos.ai_repository import initialize_ai_tables
+        initialize_ai_tables(db)
 
 
 def text_field(value, label, minimum, maximum):

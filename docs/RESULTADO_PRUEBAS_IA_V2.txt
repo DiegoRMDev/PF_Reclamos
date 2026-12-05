@@ -1,0 +1,49 @@
+test_category_rules_and_instruction_separation (test_ai.ClientTests.test_category_rules_and_instruction_separation) ... ok
+test_env_bom_precedence_and_repr_does_not_expose_key (test_ai.ClientTests.test_env_bom_precedence_and_repr_does_not_expose_key) ... ok
+test_http_and_network_errors_do_not_echo_provider_or_key (test_ai.ClientTests.test_http_and_network_errors_do_not_echo_provider_or_key) ... ok
+test_incomplete_and_malformed_outputs_are_rejected (test_ai.ClientTests.test_incomplete_and_malformed_outputs_are_rejected) ... ok
+test_no_key_or_unsupported_model_makes_no_request (test_ai.ClientTests.test_no_key_or_unsupported_model_makes_no_request) ... ok
+test_registered_order_is_not_accepted_as_missing_but_serial_number_is_allowed (test_ai.ClientTests.test_registered_order_is_not_accepted_as_missing_but_serial_number_is_allowed) ... ok
+test_strict_request_keeps_key_outside_prompt_and_preserves_metadata (test_ai.ClientTests.test_strict_request_keeps_key_outside_prompt_and_preserves_metadata) ... ok
+test_case_change_during_generation_rejects_old_context (test_ai.PersistenceTests.test_case_change_during_generation_rejects_old_context) ... ok
+test_corrected_categories_do_not_change_original_analysis (test_ai.PersistenceTests.test_corrected_categories_do_not_change_original_analysis) ... ok
+test_edited_reply_is_separate_and_never_resolves_or_sends (test_ai.PersistenceTests.test_edited_reply_is_separate_and_never_resolves_or_sends) ... ok
+test_generation_failure_keeps_previous_analysis_and_case (test_ai.PersistenceTests.test_generation_failure_keeps_previous_analysis_and_case) ... ok
+test_old_analysis_requires_regeneration_before_drafting (test_ai.PersistenceTests.test_old_analysis_requires_regeneration_before_drafting) ... ok
+test_prior_versions_remain_available_and_initialization_is_repeatable (test_ai.PersistenceTests.test_prior_versions_remain_available_and_initialization_is_repeatable) ... ok
+test_rejected_duplicate_request_keeps_previous_analysis (test_ai.PersistenceTests.test_rejected_duplicate_request_keeps_previous_analysis) ... ok
+test_reply_context_names_complaint_state_explicitly_and_marks_existing_order (test_ai.PersistenceTests.test_reply_context_names_complaint_state_explicitly_and_marks_existing_order) ... ok
+test_reply_requires_current_confirmed_analysis (test_ai.PersistenceTests.test_reply_requires_current_confirmed_analysis) ... ok
+test_analyze_confirm_edit_reply_and_preserve_state (test_ai_ui.AIUITests.test_analyze_confirm_edit_reply_and_preserve_state) ... 2026-12-05 01:23:23.472 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_error_shown_without_creating_analysis_or_changing_case (test_ai_ui.AIUITests.test_error_shown_without_creating_analysis_or_changing_case) ... 2026-12-05 01:23:28.791 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_csv_preview_confirmation_reimport_and_invalid_file (test_app.AppTests.test_csv_preview_confirmation_reimport_and_invalid_file) ... 2026-12-05 01:23:29.535 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_followup_notes_resolution_reopening_and_status_filter (test_app.AppTests.test_followup_notes_resolution_reopening_and_status_filter) ... 2026-12-05 01:23:30.702 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_invalid_registration_then_save_search_and_reopen (test_app.AppTests.test_invalid_registration_then_save_search_and_reopen) ... 2026-12-05 01:23:31.845 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 01:23:32.661 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_closure_reopening_preserves_previous_solution_and_renews_deadline (test_followup.FollowupTests.test_closure_reopening_preserves_previous_solution_and_renews_deadline) ... ok
+test_database_failure_rolls_back_state_and_history_together (test_followup.FollowupTests.test_database_failure_rolls_back_state_and_history_together) ... ok
+test_filters_use_lima_day_and_validate_range (test_followup.FollowupTests.test_filters_use_lima_day_and_validate_range) ... ok
+test_invalid_transitions_empty_notes_and_old_dates_do_not_change_case (test_followup.FollowupTests.test_invalid_transitions_empty_notes_and_old_dates_do_not_change_case) ... ok
+test_notes_keep_deadline_and_concurrent_version_is_rejected (test_followup.FollowupTests.test_notes_keep_deadline_and_concurrent_version_is_rejected) ... ok
+test_upgrade_from_exact_module_one_schema_keeps_data_and_ids (test_followup.FollowupTests.test_upgrade_from_exact_module_one_schema_keeps_data_and_ids) ... ok
+test_bad_headers_encoding_malformed_rows_and_size_are_rejected (test_importer.ImportTests.test_bad_headers_encoding_malformed_rows_and_size_are_rejected) ... ok
+test_dates_and_delimiters_and_multiline_descriptions (test_importer.ImportTests.test_dates_and_delimiters_and_multiline_descriptions) ... ok
+test_invalid_later_row_prevents_all_imports (test_importer.ImportTests.test_invalid_later_row_prevents_all_imports) ... ok
+test_repeated_id_in_same_file_is_skipped_but_same_order_is_allowed (test_importer.ImportTests.test_repeated_id_in_same_file_is_skipped_but_same_order_is_allowed) ... ok
+test_sql_failure_rolls_back_entire_import (test_importer.ImportTests.test_sql_failure_rolls_back_entire_import) ... ok
+test_template_import_and_reimport_keep_data_without_duplicates (test_importer.ImportTests.test_template_import_and_reimport_keep_data_without_duplicates) ... ok
+test_deadline_is_48_hours_from_utc_normalized_receipt (test_store.StoreTests.test_deadline_is_48_hours_from_utc_normalized_receipt) ... ok
+test_ids_unique_even_when_same_order_has_two_claims (test_store.StoreTests.test_ids_unique_even_when_same_order_has_two_claims) ... ok
+test_invalid_entries_are_not_saved (test_store.StoreTests.test_invalid_entries_are_not_saved) ... ok
+test_persists_after_reopening_and_initializing (test_store.StoreTests.test_persists_after_reopening_and_initializing) ... ok
+test_search_literal_case_insensitive_and_preserves_description (test_store.StoreTests.test_search_literal_case_insensitive_and_preserves_description) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 12.397s
+
+OK

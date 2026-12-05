@@ -5,8 +5,15 @@ services:
       - "127.0.0.1:8501:8501"
     environment:
       RECLAMOS_DB: /app/data/reclamos.db
+      RECLAMOS_ENV_FILE: /run/secrets/groq_config
+    # La clave se lee al ejecutar; no se incorpora a la imagen ni al código.
+    secrets:
+      - groq_config
     volumes:
       # El volumen conserva SQLite aunque se recree el contenedor.
       - reclamos_data:/app/data
 volumes:
   reclamos_data:
+secrets:
+  groq_config:
+    file: .env
