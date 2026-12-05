@@ -1,5 +1,6 @@
 """Interfaz de asistencia: resultados sugeridos y revisión explícita del encargado."""
 import json
+import re
 
 import streamlit as st
 from reclamos.ai_client import AIError, read_settings
@@ -7,6 +8,12 @@ from reclamos.ai_repository import confirm_categories, get_bundle, review_reply
 from reclamos.ai_service import analyze_claim, draft_reply
 from reclamos.feedback import show_error
 from reclamos.prompts import ANALYSIS_VERSION, CATEGORIES
+
+
+def instruction_label(value, task="análisis"):
+    """Distingue la versión de instrucciones del número de análisis o borradores."""
+    match = re.search(r"-v(\d+)$", value)
+    return f"Instrucciones de {task} · versión {match.group(1)}" if match else f"Instrucciones de {task} · versión anterior"
 
 
 def render_ai(db_path, claim):
@@ -38,7 +45,8 @@ def render_ai(db_path, claim):
         if analysis:
             if analysis_failed:
                 st.warning("No se guardó un nuevo análisis. Lo que aparece abajo es el análisis anterior conservado, no el resultado del intento fallido.")
-            st.caption(f"Versión del análisis guardado: {analysis['prompt_version']}")
+            st.caption(instruction_label(analysis["prompt_version"]),
+                       help="Identifica las instrucciones usadas por la IA. No indica cuántas veces se ha analizado el reclamo.")
             if analysis["prompt_version"] != ANALYSIS_VERSION:
                 st.info("Este análisis guardado se generó con una versión anterior. Vuelve a analizar el reclamo para actualizarlo antes de generar otra respuesta.")
             result = json.loads(analysis["resultado_json"])
@@ -79,6 +87,8 @@ def render_ai(db_path, claim):
                 st.caption("Confirma los motivos para habilitar la respuesta sugerida.")
         if reply:
             st.markdown("**Respuesta sugerida**")
+            st.caption(instruction_label(reply["prompt_version"], "respuesta"),
+                       help="Identifica las instrucciones usadas para este borrador, no la cantidad de respuestas generadas.")
             st.caption("Este texto no se envía automáticamente ni cambia el estado del reclamo.")
             if not analysis or reply["analisis_id"] != analysis["id"] or not review or reply["revision_motivos_id"] != review["id"]:
                 st.info("Este borrador corresponde a una clasificación anterior. Genera otro si los cambios afectan la respuesta.")

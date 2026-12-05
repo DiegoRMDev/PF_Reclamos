@@ -85,7 +85,22 @@
 - Matriz de 16 casos de desarrollo documentada; no son resultados del modelo ni sustituyen los 20 casos reservados. Pruebas reales de versiones nuevas, observación visual del navegador y pipeline pendientes.
 - Aplicación mediante Nexo_Accesorios_Modulo3_Prompts_Avisos.zip en el Escritorio y reconstrucción Docker a cargo del estudiante.
 
+## Tramo 4 — automatización de vencimientos y reportes
+- Proceso worker independiente de Streamlit, iniciado por Compose con el mismo volumen reclamos_data; no necesita ni recibe el secreto de Groq.
+- Plazo configurable (48 horas por defecto) para nuevos registros/importaciones y reaperturas; se mantienen los límites existentes. Revisión configurable (60 segundos por defecto) y reporte diario (09:00 de Lima por defecto).
+- Alertas únicas por reclamo y plazo, exclusión de resueltos, finalización sin borrar y nuevo ciclo tras reapertura. Las alertas no modifican estados del reclamo.
+- Reportes persistentes de recepción del día anterior con estados al generar; vencidos de ese periodo y vencidos globales separados, con códigos de respaldo. Capturas únicas por día, sin recalcular las ya guardadas. Recuperación al iniciar del reporte de ayer si pasó su hora; sin reconstrucción de todos los días apagados.
+- Latido, concesión para un solo proceso líder, estado desactualizado tras 30 segundos, registro de ejecuciones con origen y control de tareas interrumpidas. Botones manuales diferenciados del origen Automático.
+- Pantallas Alertas y automatización (tres pestañas) y Reportes. Consulta de pantallas sin ejecutar tareas; botones de actualización explícita. Descarga del reporte en JSON.
+- Etiquetas de IA aclaradas como versiones de instrucciones; no cambian prompts ni versiones internas. Texto del plazo de registro dinámico.
+- Se detectó y corrigió un bloqueo de SQLite en el primer arranque simultáneo al activar WAL. 62 pruebas locales satisfactorias, incluyendo proceso real Python sin interfaz abierta; evidencia en RESULTADO_PRUEBAS_MODULO4.txt.
+- El código del workflow incorpora verificación de app y worker con volumen temporal compartido. Docker desde la terminal del asistente, pipeline remoto y revisión visual final: pendientes. No se leyó una clave ni se llamó a Groq.
+- Paquete Nexo_Accesorios_Modulo4.zip preparado para actualizar el Escritorio con Expand-Archive. Todavía no aplicado allí por el asistente. Guía temporal: GUIA_MODULO4.md.
+- Próximo tramo: indicadores y recurrencias. Evaluación final de IA con 20 casos reservados y entregables continúan pendientes.
+
 ## Decisiones
+- Al pausar, el estudiante acordó continuar con módulo 4 y cambiar entonces la etiqueta visible analisis-v3/respuesta-v5 por una explicación entendible de la versión de las instrucciones. Mantener los identificadores internos y el historial de resultados.
+- Al final: un único README orientado al usuario en el paquete de código; guías actuales son de desarrollo. Preparar copia de SQLite para capturas y una base con tablas vacías para el video, conservando respaldo previo. No vaciar datos ahora.
 - La fecha se almacena en UTC y se presenta en Lima.
 - El primer módulo fija 48 horas; se hará configurable con la automatización.
 - Se permiten múltiples reclamos para un mismo pedido. La futura importación evitará duplicados por identificador del reclamo.

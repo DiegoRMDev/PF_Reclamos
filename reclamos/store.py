@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
+from time import monotonic, sleep
 
 PRODUCTOS = ("Audífonos", "Teclado", "Mouse", "Cámara web", "Cargador", "Otro accesorio")
 ESTADOS = ("Pendiente", "En atención", "Resuelto")
@@ -24,9 +25,25 @@ def connect(db_path):
         connection.close()
 
 
+def enable_wal(db):
+    """Coordina el primer cambio de journal cuando dos servicios arrancan juntos."""
+    until = monotonic() + 10
+    while True:
+        try:
+            db.execute("PRAGMA journal_mode = WAL")
+            return
+        except sqlite3.OperationalError as error:
+            if getattr(error, "sqlite_errorcode", None) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED) or monotonic() >= until:
+                raise
+            sleep(0.05)
+
+
 def initialize(db_path):
     """Amplía la base del módulo 1 sin borrar sus reclamos ni cambiar sus códigos."""
     with connect(db_path) as db:
+        enable_wal(db)
+        # Interfaz y proceso automático pueden iniciar a la vez: serializar la migración.
+        db.execute("BEGIN IMMEDIATE")
         db.execute("""CREATE TABLE IF NOT EXISTS reclamos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             referencia_cliente TEXT NOT NULL,
@@ -66,6 +83,8 @@ def initialize(db_path):
         # Las tablas de IA se agregan sin cambiar los reclamos ni sus estados.
         from reclamos.ai_repository import initialize_ai_tables
         initialize_ai_tables(db)
+        from reclamos.automation import initialize_automation_tables
+        initialize_automation_tables(db)
 
 
 def text_field(value, label, minimum, maximum):
@@ -106,10 +125,12 @@ def append_event(db, claim_id, at, action, before, after, note):
 
 def insert_claim(db, fields, received, origin=None, *, recorded_at=None):
     """Inserta el caso y su historial inicial; el ID externo evita reimportaciones."""
+    from reclamos.automation import read_config
+    hours = read_config(db)["plazo_horas"]
     cursor = db.execute("""INSERT INTO reclamos
         (referencia_cliente, pedido, producto, descripcion, recibido_en, limite_en, origen_id)
         VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        (*fields, received.isoformat(), (received + timedelta(hours=48)).isoformat(), origin))
+        (*fields, received.isoformat(), (received + timedelta(hours=hours)).isoformat(), origin))
     number = cursor.lastrowid
     append_event(db, number, recorded_at or received, "Importación" if origin else "Registro",
                  None, "Pendiente", f"Importado desde CSV: {origin}." if origin else "Reclamo registrado.")
@@ -121,6 +142,7 @@ def register(db_path, referencia_cliente, pedido, producto, descripcion, *, now=
     fields = validate_claim(referencia_cliente, pedido, producto, descripcion)
     received = utc_now(now)
     with connect(db_path) as db:
+        db.execute("BEGIN IMMEDIATE")
         return insert_claim(db, fields, received)
 
 
@@ -180,10 +202,12 @@ def update_status(db_path, claim_id, new_state, note, *, expected_version, now=N
         if at < datetime.fromisoformat(row["recibido_en"]) or (last and at < datetime.fromisoformat(last["fecha"])):
             raise ValueError("La acción no puede ser anterior a la recepción o a la última acción.")
         reopening = before == "Resuelto"
-        deadline = (at + timedelta(hours=48)).isoformat() if reopening else row["limite_en"]
+        from reclamos.automation import close_obsolete_alerts, read_config
+        deadline = (at + timedelta(hours=read_config(db)["plazo_horas"])).isoformat() if reopening else row["limite_en"]
         closed = at.isoformat() if new_state == "Resuelto" else None
         action = ("Reapertura" if reopening else "Resolución" if new_state == "Resuelto"
                   else "Observación" if before == new_state else "Inicio de atención")
         db.execute("""UPDATE reclamos SET estado = ?, limite_en = ?, resuelto_en = ?,
                    version = version + 1 WHERE id = ?""", (new_state, deadline, closed, claim_id))
         append_event(db, claim_id, at, action, before, new_state, observation)
+        close_obsolete_alerts(db, at, claim_id)

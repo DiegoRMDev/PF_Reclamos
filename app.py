@@ -7,6 +7,8 @@ import sqlite3
 import streamlit as st
 from reclamos.importer import csv_template, import_csv, parse_csv
 from reclamos.ai_ui import render_ai
+from reclamos.automation import get_config
+from reclamos.automation_ui import render_automation, render_reports
 from reclamos.feedback import notify_success, show_error, show_notice
 from reclamos.store import (ESTADOS, LIMA, PRODUCTOS, get_history, initialize,
                             list_claims, register, update_status)
@@ -24,6 +26,7 @@ def render_registration():
     """Recoge el reclamo y delega las validaciones y el guardado al módulo de datos."""
     st.subheader("Registrar un reclamo")
     st.write("Ingresa la referencia del cliente, los datos del pedido y lo ocurrido.")
+    config = get_config(DB_PATH)
     with st.form("register", clear_on_submit=False):
         left, right = st.columns(2)
         customer = left.text_input("Referencia del cliente", placeholder="CLI-001", max_chars=60)
@@ -31,7 +34,7 @@ def render_registration():
         product = st.selectbox("Producto", PRODUCTOS)
         description = st.text_area("Descripción del reclamo", height=160, max_chars=5000,
                                    placeholder="Describe qué ocurrió con el pedido o producto.")
-        st.caption("Todos los campos son obligatorios. La recepción se registra al guardar. Meta interna: 48 horas corridas.")
+        st.caption(f"Todos los campos son obligatorios. La recepción se registra al guardar. Meta interna: {config['plazo_horas']} horas corridas.")
         submitted = st.form_submit_button("Guardar reclamo", type="primary")
     if submitted:
         try:
@@ -175,13 +178,15 @@ def main():
     st.title("Nexo Accesorios")
     st.caption("Gestión de reclamos · Registro, seguimiento y asistencia con IA")
     st.sidebar.title("Navegación")
-    page = st.sidebar.radio("Sección", ("Registrar reclamo", "Consultar reclamos", "Importar CSV"))
+    page = st.sidebar.radio("Sección", ("Registrar reclamo", "Consultar reclamos", "Importar CSV",
+                                         "Alertas y automatización", "Reportes"))
     st.sidebar.caption("Atención al cliente · Nexo Accesorios")
     try:
         initialize(DB_PATH)
         show_notice()
         {"Registrar reclamo": render_registration, "Consultar reclamos": render_followup,
-         "Importar CSV": render_import}[page]()
+         "Importar CSV": render_import, "Alertas y automatización": lambda: render_automation(DB_PATH),
+         "Reportes": lambda: render_reports(DB_PATH)}[page]()
     except (sqlite3.Error, OSError):
         show_error("No se pudo completar la operación con la base de datos. Revisa el acceso y vuelve a consultar el caso antes de reintentar.")
 

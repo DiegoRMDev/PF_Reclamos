@@ -23,10 +23,13 @@ jobs:
         # Arranca un contenedor temporal y comprueba su respuesta antes de eliminarlo.
         shell: bash
         run: |
-          docker run -d --name reclamos-ci -p 127.0.0.1:8501:8501 reclamos:ci
-          trap 'docker logs reclamos-ci; docker rm -f reclamos-ci' EXIT
+          docker volume create reclamos-ci-data
+          trap 'docker logs reclamos-ci; docker logs reclamos-worker-ci; docker rm -f reclamos-ci reclamos-worker-ci; docker volume rm reclamos-ci-data' EXIT
+          docker run -d --name reclamos-ci -v reclamos-ci-data:/app/data -p 127.0.0.1:8501:8501 reclamos:ci
+          docker run -d --name reclamos-worker-ci -v reclamos-ci-data:/app/data reclamos:ci python -m reclamos.worker
           for attempt in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:8501/_stcore/health; then
+            if curl --fail --silent http://127.0.0.1:8501/_stcore/health && \
+               docker exec reclamos-worker-ci python -c "import sqlite3,datetime; d=sqlite3.connect('/app/data/reclamos.db'); r=d.execute('SELECT ultima_senal FROM servicio_automatico WHERE id=1').fetchone(); n=d.execute(\"SELECT count(*) FROM ejecuciones WHERE origen='Automático' AND resultado='Correcto'\").fetchone()[0]; assert r and r[0] and n and (datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(r[0])).total_seconds()<15"; then
               exit 0
             fi
             sleep 1

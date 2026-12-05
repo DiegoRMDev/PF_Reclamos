@@ -143,7 +143,7 @@ class AIUITests(unittest.TestCase):
             self.assertIn("HTTP 400", app.error[0].value)
             self.assertIn("json_validate_failed", app.error[0].value)
             self.assertTrue(any("análisis anterior conservado" in w.value for w in app.warning))
-            self.assertTrue(any("analisis-v1" in c.value for c in app.caption))
+            self.assertTrue(any("Instrucciones de análisis · versión 1" in c.value for c in app.caption))
             self.assertTrue(next(b for b in app.button if b.label == "Generar respuesta sugerida").disabled)
             self.assert_ai_tab_active(app)
             self.assertEqual(get_bundle(self.path, 1), before)

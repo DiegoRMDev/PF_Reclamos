@@ -1,0 +1,4 @@
+origen_id,referencia_cliente,pedido,producto,descripcion,recibido_en
+AUTO-DEMO-001,CLI-DEMO-001,PED-DEMO-001,Mouse,El mouse dejó de responder al conectarlo.,2026-12-01T10:00:00-05:00
+AUTO-DEMO-002,CLI-DEMO-002,PED-DEMO-002,Teclado,Faltan varias teclas del teclado recibido.,2026-12-01T11:00:00-05:00
+AUTO-DEMO-003,CLI-DEMO-003,PED-DEMO-003,Audífonos,Uno de los audífonos presenta sonido intermitente.,

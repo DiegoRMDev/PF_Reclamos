@@ -12,6 +12,15 @@ services:
     volumes:
       # El volumen conserva SQLite aunque se recree el contenedor.
       - reclamos_data:/app/data
+  worker:
+    build: .
+    command: ["python", "-m", "reclamos.worker"]
+    restart: unless-stopped
+    environment:
+      RECLAMOS_DB: /app/data/reclamos.db
+    volumes:
+      - reclamos_data:/app/data
+    # El proceso trabaja con SQLite; no necesita clave ni consulta a Groq.
 volumes:
   reclamos_data:
 secrets:
