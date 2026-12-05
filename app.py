@@ -1,39 +1,34 @@
-"""Módulo 1: registro y consulta. Ejecutar: python -m streamlit run app.py"""
-from datetime import datetime, timezone, timedelta
+"""Nexo Accesorios: registro, importación y seguimiento de reclamos."""
+from datetime import datetime
 from pathlib import Path
 import os
 import sqlite3
 
 import streamlit as st
-from reclamos.store import PRODUCTOS, initialize, list_claims, register
+from reclamos.importer import csv_template, import_csv, parse_csv
+from reclamos.store import (ESTADOS, LIMA, PRODUCTOS, get_history, initialize,
+                            list_claims, register, update_status)
 
+# La ruta configurable funciona tanto con Python local como dentro de Docker.
 DB_PATH = Path(os.environ.get("RECLAMOS_DB", str(Path(__file__).parent / "data" / "reclamos.db")))
-LIMA = timezone(timedelta(hours=-5))
 
 
 def local_date(value):
-    return datetime.fromisoformat(value).astimezone(LIMA).strftime("%d/%m/%Y %H:%M")
+    """Presenta las fechas almacenadas en UTC usando la hora de Lima."""
+    return datetime.fromisoformat(value).astimezone(LIMA).strftime("%d/%m/%Y %H:%M") if value else "—"
 
 
-st.set_page_config(page_title="Atención de reclamos", page_icon="📋", layout="wide")
-st.title("Atención de reclamos")
-st.caption("Tienda de accesorios tecnológicos · Registro y consulta")
-try:
-    initialize(DB_PATH)
-except (sqlite3.Error, OSError):
-    st.error("No se pudo abrir la base de datos. Revisa el acceso a la carpeta de datos.")
-    st.stop()
-
-st.sidebar.title("Navegación")
-page = st.sidebar.radio("Sección", ("Registrar reclamo", "Consultar reclamos"))
-st.sidebar.caption("Primera versión: registro y consulta. Los demás módulos se incorporarán por etapas.")
-
-if page == "Registrar reclamo":
-    st.subheader("Registrar un reclamo")
-    st.write("Ingresa la referencia del cliente, los datos del pedido y lo ocurrido.")
+def show_notice():
+    """Muestra la confirmación después de recargar los datos de una acción exitosa."""
     notice = st.session_state.pop("notice", None)
     if notice:
         st.success(notice)
+
+
+def render_registration():
+    """Recoge el reclamo y delega las validaciones y el guardado al módulo de datos."""
+    st.subheader("Registrar un reclamo")
+    st.write("Ingresa la referencia del cliente, los datos del pedido y lo ocurrido.")
     with st.form("register", clear_on_submit=False):
         left, right = st.columns(2)
         customer = left.text_input("Referencia del cliente", placeholder="CLI-001", max_chars=60)
@@ -41,37 +36,137 @@ if page == "Registrar reclamo":
         product = st.selectbox("Producto", PRODUCTOS)
         description = st.text_area("Descripción del reclamo", height=160, max_chars=5000,
                                    placeholder="Describe qué ocurrió con el pedido o producto.")
-        st.caption("Todos los campos son obligatorios. La recepción se registra al guardar. Meta interna inicial: 48 horas corridas.")
+        st.caption("Todos los campos son obligatorios. La recepción se registra al guardar. Meta interna: 48 horas corridas.")
         submitted = st.form_submit_button("Guardar reclamo", type="primary")
     if submitted:
         try:
             code = register(DB_PATH, customer, order, product, description)
         except ValueError as error:
             st.error(str(error))
-        except (sqlite3.Error, OSError):
-            st.error("No se pudo guardar el reclamo. Revisa la base de datos antes de reintentar.")
         else:
             st.session_state["notice"] = f"Reclamo {code} registrado. Puedes revisarlo en Consultar reclamos."
             st.rerun()
-else:
-    st.subheader("Consultar reclamos")
-    search = st.text_input("Buscar por código, cliente, pedido, producto o descripción")
+
+
+def render_import():
+    """Presenta una plantilla y una vista previa antes de confirmar la importación."""
+    st.subheader("Importar reclamos")
+    st.write("Descarga la plantilla y conserva sus seis encabezados. Se admite CSV UTF-8 con coma o punto y coma, hasta 500 reclamos y 1 MB.")
+    st.download_button("Descargar plantilla CSV", data=csv_template(),
+                       file_name="plantilla_reclamos.csv", mime="text/csv")
+    st.caption("Asigna un código único a cada reclamo en la plantilla. Si un código ya fue registrado, el sistema evitará cargarlo de nuevo y conservará su información. Un mismo pedido puede tener varios reclamos, cada uno con su propio código.")
+    with st.expander("Productos y fecha de recepción"):
+        st.write("Productos permitidos: " + ", ".join(PRODUCTOS) + ".")
+        st.write("Si dejas vacía la fecha de recepción, se usará la fecha y hora en que cargues el archivo. Para registrar un reclamo recibido anteriormente, completa su fecha siguiendo el ejemplo de abajo. Todos los reclamos ingresan con estado Pendiente.")
+        st.caption("Ejemplo para la columna de fecha: 2026-12-01T10:00:00-05:00 corresponde al 1 de diciembre de 2026 a las 10:00 de la mañana, hora de Perú.")
+    uploaded = st.file_uploader("Seleccionar CSV", type=["csv"], key="csv_upload")
+    if uploaded is None:
+        return
+    payload = uploaded.getvalue()
     try:
-        claims = list_claims(DB_PATH, search)
-    except (sqlite3.Error, OSError):
-        st.error("No se pudieron consultar los reclamos.")
-        st.stop()
+        rows = parse_csv(payload)
+    except ValueError as error:
+        st.error(str(error))
+        st.info("Corrige el archivo. No se importó ninguna fila.")
+        return
+    st.caption(f"Vista previa: {len(rows)} filas válidas. Todavía no se han guardado.")
+    st.dataframe([{"Origen": r["origen_id"], "Cliente": r["fields"][0],
+                   "Pedido": r["fields"][1], "Producto": r["fields"][2],
+                   "Descripción": r["fields"][3], "Recepción": local_date(r["received"].isoformat())}
+                  for r in rows], hide_index=True, width="stretch")
+    if st.button("Confirmar importación", type="primary"):
+        try:
+            result = import_csv(DB_PATH, payload)
+        except ValueError as error:
+            st.error(str(error))
+        else:
+            st.success(f"Importados: {len(result['created'])}. Ya registrados, sin volver a cargar: {len(result['skipped'])}.")
+            if result["created"]:
+                st.dataframe(result["created"], hide_index=True, width="stretch")
+            if result["skipped"]:
+                st.write("Códigos que ya estaban registrados: " + ", ".join(result["skipped"]))
+
+
+def render_details(claim):
+    """Muestra el caso y exige una observación para cada acción de seguimiento."""
+    st.markdown(f"### {claim['codigo']} · {claim['estado']}")
+    st.markdown("**Descripción original**")
+    st.text(claim["descripcion"])
+    st.caption(f"Recepción: {local_date(claim['recibido_en'])} · Límite interno: {local_date(claim['limite_en'])}")
+    if claim["resuelto_en"]:
+        st.caption(f"Resolución vigente: {local_date(claim['resuelto_en'])}")
+    if claim["origen_id"]:
+        st.caption(f"Identificador de origen: {claim['origen_id']}")
+    actions = {
+        "Pendiente": {"Iniciar atención": "En atención"},
+        "En atención": {"Agregar observación": "En atención", "Resolver reclamo": "Resuelto"},
+        "Resuelto": {"Reabrir reclamo": "En atención"},
+    }[claim["estado"]]
+    # La clave cambia con cada versión para no reutilizar notas de otro caso o acción.
+    with st.form(f"followup_{claim['id']}_{claim['version']}"):
+        action = st.selectbox("Acción", list(actions))
+        note = st.text_area("Observación o solución aplicada", max_chars=2000,
+                            help="Documenta la acción. Para resolver, describe la solución; para reabrir, explica el motivo.")
+        submitted = st.form_submit_button("Guardar seguimiento", type="primary")
+    if submitted:
+        try:
+            update_status(DB_PATH, claim["id"], actions[action], note,
+                          expected_version=claim["version"])
+        except ValueError as error:
+            st.error(str(error))
+        else:
+            st.session_state["notice"] = f"Seguimiento de {claim['codigo']} guardado."
+            st.rerun()
+    st.markdown("**Historial de atención**")
+    history = get_history(DB_PATH, claim["id"])
+    st.dataframe([{"Fecha (Lima)": local_date(e["fecha"]), "Acción": e["accion"],
+                   "Estado anterior": e["estado_anterior"] or "—", "Estado nuevo": e["estado_nuevo"],
+                   "Observación": e["observacion"]} for e in history], hide_index=True, width="stretch")
+
+
+def render_followup():
+    """Combina búsqueda y filtros y permite abrir el historial de cada reclamo."""
+    st.subheader("Consulta y seguimiento")
+    search = st.text_input("Buscar por código, cliente, pedido, producto o descripción")
+    left, middle, right = st.columns(3)
+    state = left.selectbox("Estado", ("Todos", *ESTADOS))
+    start = middle.date_input("Recepción desde", value=None, format="DD/MM/YYYY")
+    end = right.date_input("Recepción hasta", value=None, format="DD/MM/YYYY")
+    try:
+        claims = list_claims(DB_PATH, search, state=None if state == "Todos" else state,
+                             date_from=start, date_to=end)
+    except ValueError as error:
+        st.error(str(error))
+        return
     st.caption(f"Coincidencias: {len(claims)} · Fechas en hora de Lima")
     if not claims:
         st.info("No hay reclamos que coincidan con la consulta.")
-    else:
-        st.dataframe([{"Código": c["codigo"], "Cliente": c["referencia_cliente"],
-                       "Pedido": c["pedido"], "Producto": c["producto"], "Estado": c["estado"],
-                       "Recepción": local_date(c["recibido_en"]),
-                       "Límite interno": local_date(c["limite_en"])} for c in claims],
-                     hide_index=True, width="stretch")
-        selected = st.selectbox("Ver detalle", [c["codigo"] for c in claims])
-        claim = next(c for c in claims if c["codigo"] == selected)
-        st.markdown("**Descripción original**")
-        st.text(claim["descripcion"])
-        st.caption("El seguimiento y el análisis con IA se incorporarán en los próximos módulos.")
+        return
+    st.dataframe([{"Código": c["codigo"], "Cliente": c["referencia_cliente"],
+                   "Pedido": c["pedido"], "Producto": c["producto"], "Estado": c["estado"],
+                   "Recepción": local_date(c["recibido_en"]),
+                   "Límite interno": local_date(c["limite_en"])} for c in claims],
+                 hide_index=True, width="stretch")
+    selected = st.selectbox("Ver detalle", [c["codigo"] for c in claims])
+    render_details(next(c for c in claims if c["codigo"] == selected))
+
+
+def main():
+    """Prepara la base y la navegación y controla los errores de almacenamiento."""
+    st.set_page_config(page_title="Nexo Accesorios · Reclamos", page_icon="📋", layout="wide")
+    st.title("Nexo Accesorios")
+    st.caption("Gestión de reclamos · Registro, importación y seguimiento")
+    st.sidebar.title("Navegación")
+    page = st.sidebar.radio("Sección", ("Registrar reclamo", "Consultar reclamos", "Importar CSV"))
+    st.sidebar.caption("Atención al cliente · Nexo Accesorios")
+    try:
+        initialize(DB_PATH)
+        show_notice()
+        {"Registrar reclamo": render_registration, "Consultar reclamos": render_followup,
+         "Importar CSV": render_import}[page]()
+    except (sqlite3.Error, OSError):
+        st.error("No se pudo completar la operación con la base de datos. Revisa el acceso y vuelve a consultar el caso antes de reintentar.")
+
+
+if __name__ == "__main__":
+    main()

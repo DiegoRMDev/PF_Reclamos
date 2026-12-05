@@ -4,7 +4,7 @@
 Diseño e implementación de un sistema automatizado para el análisis y seguimiento de reclamos de una tienda de accesorios tecnológicos mediante inteligencia artificial.
 
 ## 2. Contexto y problema
-Se toma como referencia una empresa simulada dedicada a vender accesorios tecnológicos por internet: audífonos, teclados, mouse, cámaras web y cargadores. En el caso de estudio, los reclamos se registran en mensajes y hojas de cálculo separados. La revisión manual dificulta conocer pendientes, mantener el historial e identificar problemas recurrentes. Este contexto operativo es un supuesto del caso, no un diagnóstico de una empresa real.
+Se toma como referencia Nexo Accesorios, una empresa simulada dedicada a vender accesorios tecnológicos por internet: audífonos, teclados, mouse, cámaras web y cargadores. En el caso de estudio, los reclamos se registran en mensajes y hojas de cálculo separados. La revisión manual dificulta conocer pendientes, mantener el historial e identificar problemas recurrentes. Este contexto operativo es un supuesto del caso, no un diagnóstico de una empresa real.
 
 ## 3. Condiciones acordadas
 - Trabajo individual, con demostración en la computadora del estudiante.
@@ -13,6 +13,7 @@ Se toma como referencia una empresa simulada dedicada a vender accesorios tecnol
 - Interfaz y visualización de datos incluidas. No se incorporarán VR, AR, metaverso ni IoT.
 - Certificación opcional de Google fuera del alcance.
 - Documentar durante la construcción. No presentar objetivos ni beneficios esperados como resultados ya obtenidos.
+- Incluir comentarios o docstrings breves en las funciones principales. Trabajar por módulos y explicar las actualizaciones al estudiante.
 
 ## 4. Objetivo general
 Desarrollar un prototipo funcional para centralizar, analizar y dar seguimiento a los reclamos de una tienda de accesorios tecnológicos, integrando automatización de procesos, inteligencia artificial generativa, contenedores, integración continua y visualización de datos.
@@ -119,4 +120,4 @@ La modalidad individual y API alternativa siguen lo indicado por el estudiante; 
 - Elaboración propia, comprensión del código y atribución de fuentes; respetar indicación de integridad académica.
 
 ## 22. Estado de avance
-Planificación: definida. Implementación: registro y consulta iniciales. Pruebas locales de lógica y recorrido de interfaz automatizado: superadas (ver AVANCE.md). Inspección visual, Docker, pipeline remoto e IA: pendientes. Actualizar este apartado y las evidencias en cada tramo.
+Planificación: definida. Módulo 1: el estudiante confirmó registro, validaciones, búsqueda y persistencia con Docker, además de push y pipeline satisfactorio en GitHub. Módulo 2: importación CSV, estados, reapertura, historial, filtros y comentarios implementados; 20 pruebas locales superadas y funcionamiento manual en Docker confirmado por el estudiante. Pipeline remoto del módulo 2: pendiente de confirmar. Ajuste de textos de importación preparado. IA, automatización y reportes: pendientes. Evidencias y límites en AVANCE.md.

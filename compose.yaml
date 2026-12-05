@@ -6,6 +6,7 @@ services:
     environment:
       RECLAMOS_DB: /app/data/reclamos.db
     volumes:
+      # El volumen conserva SQLite aunque se recree el contenedor.
       - reclamos_data:/app/data
 volumes:
   reclamos_data:

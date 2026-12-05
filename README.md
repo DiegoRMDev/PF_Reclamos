@@ -1,9 +1,11 @@
-# Atención de reclamos — módulo inicial
+# Nexo Accesorios — módulos 1 y 2
 
 La guía acordada está en [docs/BORRADOR_PROYECTO.md](docs/BORRADOR_PROYECTO.md). Leerla antes de ampliar el sistema.
 
 ## Estado
-Esta entrega implementa registro, validaciones, SQLite, consulta y búsqueda. No incluye todavía importación CSV, cambios de estado, historial, IA, automatización ni reportes. No representa el proyecto final completo. Consultar docs/AVANCE.md para verificaciones realizadas.
+Esta versión implementa registro, validaciones, SQLite, búsqueda, importación CSV, estados, reapertura, historial y filtros. Las funciones principales incluyen comentarios o docstrings breves. IA, automatización, indicadores y reportes se incorporarán en los siguientes tramos. Consultar docs/AVANCE.md para verificaciones realizadas.
+
+Para actualizar la instalación del módulo 1, seguir [docs/GUIA_MODULO2.md](docs/GUIA_MODULO2.md). Mantener la carpeta Compose y el volumen existentes.
 
 ## Ejecutar con Python
 Requiere Python 3.12 o superior disponible en terminal. Desde esta carpeta, en PowerShell:
@@ -19,7 +21,7 @@ Abrir http://localhost:8501. Los datos se guardan en data/reclamos.db.
 ```powershell
 python -m unittest discover -s tests -v
 ```
-Las cinco pruebas de lógica no requieren Streamlit. Incluyen persistencia, validación, 30 registros, búsqueda y fecha límite. Con las dependencias instaladas también se ejecuta un recorrido de interfaz con AppTest; sin ellas, se omite explícitamente. No sustituyen la comprobación visual.
+Las pruebas de lógica no requieren Streamlit. Con requirements.txt instalado se ejecutan también tres recorridos de interfaz con AppTest. Total de esta versión: 20 pruebas. Incluyen migración del módulo 1, persistencia, validaciones, importación y duplicados, rechazo de archivos incorrectos, filtros, resolución, reapertura y reversión de transacciones ante fallos. Sin Streamlit se omiten explícitamente los tres recorridos de interfaz. No sustituyen la comprobación visual.
 
 ## Docker
 Con Docker Desktop iniciado, desde esta carpeta:
@@ -33,7 +35,7 @@ docker compose down
 Docker usa un volumen propio, distinto del archivo de datos de la ejecución con Python. No usar la opción de borrar volúmenes si se desean conservar los registros.
 
 ## Integración continua
-Al subir el contenido de esta carpeta como raíz de un repositorio de GitHub, el workflow ejecutará pruebas, construirá la imagen y comprobará el arranque del servidor. El workflow está preparado, pero su ejecución remota debe verificarse en el repositorio. No se ha publicado ni creado ningún repositorio desde esta entrega.
+Al subir el contenido de esta carpeta como raíz del repositorio DiegoRMDev/PF_Reclamos, el workflow ejecutará pruebas, construirá la imagen y comprobará el arranque del servidor. El estudiante confirmó que la versión inicial pasó el pipeline; esta actualización debe volver a verificarse al hacer push. No se ha subido código desde la preparación de este tramo.
 
 ## Recorrido manual del módulo
 1. Intentar guardar con campos vacíos: debe mostrar validación.
