@@ -1,0 +1,30 @@
+name: Pruebas y contenedor
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+      - name: Pruebas de almacenamiento y reglas
+        run: python -m unittest discover -s tests -v
+      - name: Construir imagen
+        run: docker build -t reclamos:ci .
+      - name: Comprobar servidor en contenedor
+        shell: bash
+        run: |
+          docker run -d --name reclamos-ci -p 127.0.0.1:8501:8501 reclamos:ci
+          trap 'docker logs reclamos-ci; docker rm -f reclamos-ci' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8501/_stcore/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1

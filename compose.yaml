@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      RECLAMOS_DB: /app/data/reclamos.db
+    volumes:
+      - reclamos_data:/app/data
+volumes:
+  reclamos_data:

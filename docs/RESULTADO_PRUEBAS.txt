@@ -1,0 +1,13 @@
+test_invalid_registration_then_save_search_and_reopen (test_app.AppTests.test_invalid_registration_then_save_search_and_reopen) ... 2026-12-04 22:10:14.913 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-04 22:10:15.842 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_deadline_is_48_hours_from_utc_normalized_receipt (test_store.StoreTests.test_deadline_is_48_hours_from_utc_normalized_receipt) ... ok
+test_ids_unique_even_when_same_order_has_two_claims (test_store.StoreTests.test_ids_unique_even_when_same_order_has_two_claims) ... ok
+test_invalid_entries_are_not_saved (test_store.StoreTests.test_invalid_entries_are_not_saved) ... ok
+test_persists_after_reopening_and_initializing (test_store.StoreTests.test_persists_after_reopening_and_initializing) ... ok
+test_search_literal_case_insensitive_and_preserves_description (test_store.StoreTests.test_search_literal_case_insensitive_and_preserves_description) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.728s
+
+OK
