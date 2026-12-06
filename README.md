@@ -1,11 +1,11 @@
-# Nexo Accesorios — módulos 1, 2 y 3
+# Nexo Accesorios - módulos 1 a 5
 
 La guía acordada está en [docs/BORRADOR_PROYECTO.md](docs/BORRADOR_PROYECTO.md). Leerla antes de ampliar el sistema.
 
 ## Estado
-Esta versión implementa registro, SQLite, búsqueda, CSV, estados, historial, filtros y asistencia con Groq: análisis, confirmación de motivos, borrador y revisión. Las funciones principales incluyen comentarios breves. Incluye alertas de vencimiento, reportes diarios y un proceso automático independiente. Indicadores y recurrencias siguen pendientes. Consultar docs/AVANCE.md para verificaciones; aún no se ha evaluado la precisión real de la IA.
+Esta versión implementa registro, SQLite, búsqueda, CSV, estados, historial, filtros y asistencia con Groq: análisis, confirmación de motivos, borrador y revisión. Incluye alertas, reportes diarios y un proceso automático independiente. Agrega indicadores y gráficos, recurrencias con revisión humana y Excel adicional al JSON del reporte histórico. Consultar docs/AVANCE.md para verificaciones; la evaluación final de precisión de IA sigue pendiente.
 
-Para esta actualización, seguir [docs/GUIA_MODULO4.md](docs/GUIA_MODULO4.md). La configuración inicial de IA se explica en [docs/GUIA_MODULO3.md](docs/GUIA_MODULO3.md). Crear .env desde .env.example y colocar la clave solo en la computadora local. Compose lo monta como secreto de lectura; no queda en la imagen. Las pruebas y el pipeline no necesitan la clave.
+Para esta actualización, seguir [docs/GUIA_MODULO5.md](docs/GUIA_MODULO5.md). Las tareas automáticas se explican en [docs/GUIA_MODULO4.md](docs/GUIA_MODULO4.md) y la configuración inicial de IA en [docs/GUIA_MODULO3.md](docs/GUIA_MODULO3.md). Crear .env desde .env.example y colocar la clave solo en la computadora local. Compose lo monta como secreto de lectura; no queda en la imagen. Las pruebas y el pipeline no necesitan la clave.
 
 Para actualizar la instalación del módulo 1, seguir [docs/GUIA_MODULO2.md](docs/GUIA_MODULO2.md). Mantener la carpeta Compose y el volumen existentes.
 
@@ -25,10 +25,12 @@ Para ejecutar las tareas automáticas sin Docker, abrir otra terminal en esta ca
 Mantener ambos procesos iniciados. El worker no necesita clave de IA.
 
 ## Pruebas de lógica
+
+El ajuste actual de recurrencias se aplica según [docs/CRITERIOS_RECURRENCIAS.md](docs/CRITERIOS_RECURRENCIAS.md). La suite tiene 78 pruebas; el resultado original del módulo 5 conserva su evidencia de 77 pruebas. La documentación de los ajustes previos se mantiene como evidencia de desarrollo.
 ```powershell
 python -m unittest discover -s tests -v
 ```
-Instalar requirements.txt antes de ejecutar la suite completa. Las 62 pruebas incluyen los módulos anteriores y la asistencia con respuestas controladas, configuración local, fallos de API, revisión humana y regresiones del primer caso real. Incluyen el proceso automático real con base temporal y sin navegador, programación, concurrencia y recorridos de alertas/reportes. No hacen consultas reales a Groq ni demuestran precisión semántica del modelo. No sustituyen la comprobación visual ni la evaluación con casos reservados.
+Instalar requirements.txt antes de ejecutar la suite completa. Las 78 pruebas incluyen los módulos anteriores, asistencia con respuestas controladas, fallos de API y revisión humana. Verifican el proceso automático real con base temporal y sin navegador, concurrencia, indicadores, límites de fechas en Lima, clasificación revisada, persistencia de recurrencias, navegación y XLSX basado en la captura histórica. No hacen consultas reales a Groq ni demuestran precisión semántica del modelo. No sustituyen la comprobación visual, la apertura en Excel ni la evaluación con casos reservados.
 
 ## Docker
 Con Docker Desktop iniciado y .env creado desde .env.example, desde esta carpeta (el archivo debe existir incluso si la clave está vacía):
@@ -42,7 +44,7 @@ docker compose down
 Docker usa un volumen propio, distinto del archivo de datos de la ejecución con Python. No usar la opción de borrar volúmenes si se desean conservar los registros.
 
 ## Integración continua
-Al subir el contenido de esta carpeta como raíz del repositorio DiegoRMDev/PF_Reclamos, el workflow ejecutará pruebas, construirá la imagen y comprobará el servidor y el worker con un volumen temporal compartido. El estudiante confirmó que la versión inicial pasó el pipeline; esta actualización debe volver a verificarse al hacer push. No se ha subido código desde la preparación de este tramo.
+Al subir el contenido de esta carpeta como raíz del repositorio DiegoRMDev/PF_Reclamos, el workflow ejecutará pruebas, construirá la imagen y comprobará el servidor y el worker con un volumen temporal compartido. El estudiante confirmó que los módulos 1 a 4 pasaron Actions; el módulo 5 debe verificarse al hacer push. No se ha subido código desde la preparación de este tramo.
 
 ## Recorrido manual del módulo
 1. Intentar guardar con campos vacíos: debe mostrar validación.

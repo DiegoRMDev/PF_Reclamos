@@ -11,7 +11,8 @@ from dotenv import dotenv_values
 import requests
 
 from reclamos.prompts import (ANALYSIS_SCHEMA, ANALYSIS_VERSION, CATEGORIES,
-                              REPLY_SCHEMA, REPLY_VERSION, build_messages)
+                              REPLY_SCHEMA, REPLY_VERSION, RECURRENCE_SCHEMA,
+                              RECURRENCE_VERSION, build_messages)
 
 ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_MODEL = "openai/gpt-oss-20b"
@@ -117,7 +118,8 @@ def validate_output(task, content):
     """Comprueba el resultado antes de almacenarlo; JSON válido no garantiza contenido correcto."""
     try:
         result = json.loads(content)
-        keys = {"resumen", "motivos", "informacion_faltante"} if task == "analysis" else {"borrador"}
+        keys = {"analysis": {"resumen", "motivos", "informacion_faltante"},
+                "reply": {"borrador"}, "recurrences": {"hallazgos", "observacion"}}[task]
         if not isinstance(result, dict) or set(result) != keys:
             raise ValueError("Esquema incorrecto")
         if task == "analysis":
@@ -129,8 +131,26 @@ def validate_output(task, content):
                 raise ValueError("Lista inválida")
             if any(not isinstance(v, str) or not 1 <= len(v.strip()) <= 400 for v in missing):
                 raise ValueError("Dato faltante inválido")
-        elif not isinstance(result["borrador"], str) or not 20 <= len(result["borrador"].strip()) <= 5000:
-            raise ValueError("Borrador inválido")
+        elif task == "reply":
+            if not isinstance(result["borrador"], str) or not 20 <= len(result["borrador"].strip()) <= 5000:
+                raise ValueError("Borrador inválido")
+        else:
+            findings = result["hallazgos"]
+            if not isinstance(findings, list) or len(findings) > 3:
+                raise ValueError("Hallazgos inválidos")
+            if not isinstance(result["observacion"], str) or not 5 <= len(result["observacion"].strip()) <= 1200:
+                raise ValueError("Observación inválida")
+            for finding in findings:
+                if not isinstance(finding, dict) or set(finding) != {"problema", "codigos", "recomendacion"}:
+                    raise ValueError("Hallazgo incompleto")
+                for field in ("problema", "recomendacion"):
+                    if not isinstance(finding[field], str) or not 5 <= len(finding[field].strip()) <= 800:
+                        raise ValueError("Texto de hallazgo inválido")
+                ids = finding["codigos"]
+                if not isinstance(ids, list) or not 2 <= len(ids) <= 24:
+                    raise ValueError("Respaldo insuficiente")
+                if any(not isinstance(code, str) or not re.fullmatch(r"REC-\d{4,}", code) for code in ids) or len(set(ids)) != len(ids):
+                    raise ValueError("Códigos inválidos o repetidos")
     except (ValueError, TypeError, KeyError):
         raise AIError("La IA devolvió una respuesta incompleta o con formato incorrecto. Puedes reintentar.") from None
     return result
@@ -138,6 +158,11 @@ def validate_output(task, content):
 
 def validate_context(task, result, snapshot):
     """Impide mostrar como faltante el número de pedido que ya está registrado."""
+    if task == "recurrences":
+        allowed = {case["codigo"] for case in snapshot["muestra"]}
+        if any(not set(finding["codigos"]) <= allowed for finding in result["hallazgos"]):
+            raise AIError("La IA citó reclamos fuera de la muestra. No se guardó el resultado; puedes reintentar.")
+        return
     if task != "analysis" or not snapshot.get("pedido_registrado"):
         return
     for missing in result["informacion_faltante"]:
@@ -155,15 +180,16 @@ class GroqClient:
 
     def generate(self, task, snapshot):
         """Hace una solicitud explícita, valida la salida y conserva metadatos de evaluación."""
-        if task not in ("analysis", "reply"):
+        if task not in ("analysis", "reply", "recurrences"):
             raise ValueError("Tarea de IA inválida.")
         key = self.settings.api_key
         if not key or any(c.isspace() for c in key):
             raise AIError("Configura tu clave de Groq en el archivo .env para usar la IA.")
         if self.settings.model not in (DEFAULT_MODEL, "openai/gpt-oss-120b"):
             raise AIError("El modelo configurado no está habilitado para este módulo. Usa openai/gpt-oss-20b.")
-        schema = ANALYSIS_SCHEMA if task == "analysis" else REPLY_SCHEMA
-        version = ANALYSIS_VERSION if task == "analysis" else REPLY_VERSION
+        schema, version = {"analysis": (ANALYSIS_SCHEMA, ANALYSIS_VERSION),
+                           "reply": (REPLY_SCHEMA, REPLY_VERSION),
+                           "recurrences": (RECURRENCE_SCHEMA, RECURRENCE_VERSION)}[task]
         payload = {"model": self.settings.model, "messages": build_messages(task, snapshot),
                    "temperature": 0.2, "max_completion_tokens": 2048, "reasoning_effort": "low",
                    "response_format": {"type": "json_schema", "json_schema": {

@@ -22,6 +22,7 @@ class AppTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"RECLAMOS_DB": str(Path(directory) / "test.db")}):
                 app = AppTest.from_file(str(app_path), default_timeout=20).run()
+                app.sidebar.radio[0].set_value("Registrar reclamo").run()
                 self.assertEqual(len(app.exception), 0)
                 app.button[0].click().run()
                 self.assertEqual(len(app.error), 1)

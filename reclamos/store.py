@@ -85,6 +85,8 @@ def initialize(db_path):
         initialize_ai_tables(db)
         from reclamos.automation import initialize_automation_tables
         initialize_automation_tables(db)
+        from reclamos.recurrences import initialize_recurrence_tables
+        initialize_recurrence_tables(db)
 
 
 def text_field(value, label, minimum, maximum):

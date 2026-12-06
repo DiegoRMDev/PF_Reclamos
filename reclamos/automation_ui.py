@@ -7,6 +7,7 @@ import streamlit as st
 from reclamos.automation import (generate_daily_report, get_config, list_alerts,
     list_executions, list_reports, save_config, scan_deadlines, service_status)
 from reclamos.feedback import show_error
+from reclamos.exports import report_payload, report_to_excel
 from reclamos.store import LIMA
 
 
@@ -84,7 +85,7 @@ def render_automation(db_path):
                 hide_index=True, width="stretch")
 
 
-def render_reports(db_path):
+def render_daily_reports(db_path):
     """Consulta capturas diarias calculadas por código, sin llamadas a IA."""
     st.subheader("Reportes diarios")
     config = get_config(db_path)
@@ -114,11 +115,28 @@ def render_reports(db_path):
     st.caption(f"De los vencidos globales, {data['vencidos']} corresponden a reclamos recibidos en el periodo seleccionado.")
     st.dataframe([{"Estado al generar": k, "Cantidad": v} for k, v in data["estados"].items()],
                  hide_index=True, width="stretch")
+    from reclamos.analytics_ui import count_chart
+    st.markdown("**Estados en la captura histórica**")
+    if data["total"]:
+        count_chart(data["estados"], "Estado al generar")
+    else:
+        st.info("El periodo de recepción no tiene reclamos; no hay estados que graficar.")
     st.write("Reclamos incluidos: " + (", ".join(data["codigos"]) or "Sin registros"))
     st.write("Vencidos incluidos: " + (", ".join(data["codigos_vencidos"]) or "Ninguno"))
     st.write("Vencidos de todos los días al generar: " + (", ".join(data["codigos_vencidos_globales"]) or "Ninguno"))
-    export = {"dia": report["dia"], "generado_en": report["generado_en"],
-              "periodo_desde": report["periodo_desde"], "periodo_hasta": report["periodo_hasta"],
-              "origen": report["origen"], **data}
+    export = report_payload(report)
     st.download_button("Descargar reporte JSON", json.dumps(export, ensure_ascii=False, indent=2),
                        file_name=f"reporte_{report['dia']}.json", mime="application/json")
+    st.download_button("Descargar también en Excel", report_to_excel(report),
+                       file_name=f"reporte_{report['dia']}.xlsx",
+                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    st.caption("Ambas descargas usan la misma captura. JSON conserva fechas UTC; Excel las presenta en Lima, como la pantalla.")
+
+
+def render_reports(db_path):
+    daily, recurring = st.tabs(["Reportes diarios", "Recurrencias con IA"], key="reports_tabs", on_change="rerun")
+    with daily:
+        render_daily_reports(db_path)
+    with recurring:
+        from reclamos.analytics_ui import render_recurrences
+        render_recurrences(db_path)

@@ -43,6 +43,18 @@ Si una consulta es rechazada por validación o falla, se registra como fallo den
 - https://docs.docker.com/compose/how-tos/use-secrets/
 - https://pypi.org/project/python-dotenv/
 
+## Recurrencias: instrucciones iniciales
+
+Versión actual: recurrencias-v3. Tras la segunda consulta real se precisó el requisito de un fenómeno concreto compartido, con contrastes entre tipos de problema y recomendaciones directamente sustentadas. Ver CRITERIOS_RECURRENCIAS.md para 22 contrastes de desarrollo. No se enviaron a Groq durante la preparación ni acreditan precisión. La consulta real de v3 y la evaluación final continúan pendientes. Las versiones anteriores y sus originales se conservan.
+
+Actualización tras la primera prueba real: recurrencias-v2 compara todas las descripciones, aunque no tengan motivos confirmados, y limita las advertencias de recortes/exclusión a lo que indiquen los contadores de cobertura. Los motivos siguen siendo clasificaciones humanas complementarias. La salida v1 compartida por el estudiante omitió una posible coincidencia de síntomas de audio en REC-0003/REC-0006 y afirmó recortes pese a que el contador era cero. Estos son casos de desarrollo; validación real de v2 pendiente. Ver AJUSTE_RECURRENCIAS_V2.md.
+
+recurrencias-v1 recibe conteos calculados por código y hasta 24 casos recientes por orden de registro, limitando cada descripción a 700 caracteres. Se envían códigos, producto, estado y motivos confirmados, sin referencias estructuradas de cliente/pedido. El texto libre puede contener datos introducidos por el operador. Devuelve cero a tres problemas, cada uno con al menos dos códigos distintos de la muestra, una recomendación y una observación sobre limitaciones. No extrapola cifras ni atribuye causas técnicas, culpabilidad o efectos económicos sin evidencia. Los textos se separan de las instrucciones y se consideran datos.
+
+Se validan esquema, longitudes, códigos distintos y pertenencia a la muestra. Una revisión humana contrasta la semántica; un identificador válido no prueba el hallazgo. Se guardan entrada original, salida, modelo, instrucciones, tiempos, tokens, captura y revisión; otro análisis crea un registro nuevo. Los errores conservan el anterior. La generación se rechaza si el conjunto cambió durante la consulta. No altera reclamos ni reportes diarios.
+
+Evaluación real de recurrencias pendiente: probar un conjunto con dos problemas repetidos y casos distintos, otro sin un patrón común y casos con instrucciones maliciosas incluidas como texto. Registrar afirmaciones respaldadas/no respaldadas, códigos citados, limitaciones reconocidas, correcciones y fallos. Estos conjuntos de desarrollo no sustituyen los 20 casos reservados de evaluación final ni se presentan como resultados reales del modelo.
+
 El estudiante compartió después una salida de v3: no ofrecía una entrega, cambio o devolución concreta, pero repetía el siguiente paso y decía «verificar el error y coordinar la solución adecuada». respuesta-v4 pide una formulación neutral sin anticipar un error comprobado ni una solución autorizada. politicas-v3 y analisis-v2 se mantienen.
 
 Estado: tres pruebas reales de desarrollo compartidas por el estudiante. respuesta-v4 preparada; prueba real de v4, 20 casos reservados y análisis de precisión: pendientes.

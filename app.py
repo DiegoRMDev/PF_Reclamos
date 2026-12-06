@@ -9,6 +9,7 @@ from reclamos.importer import csv_template, import_csv, parse_csv
 from reclamos.ai_ui import render_ai
 from reclamos.automation import get_config
 from reclamos.automation_ui import render_automation, render_reports
+from reclamos.analytics_ui import render_indicators
 from reclamos.feedback import notify_success, show_error, show_notice
 from reclamos.store import (ESTADOS, LIMA, PRODUCTOS, get_history, initialize,
                             list_claims, register, update_status)
@@ -178,7 +179,7 @@ def main():
     st.title("Nexo Accesorios")
     st.caption("Gestión de reclamos · Registro, seguimiento y asistencia con IA")
     st.sidebar.title("Navegación")
-    page = st.sidebar.radio("Sección", ("Registrar reclamo", "Consultar reclamos", "Importar CSV",
+    page = st.sidebar.radio("Sección", ("Inicio e indicadores", "Registrar reclamo", "Consultar reclamos", "Importar CSV",
                                          "Alertas y automatización", "Reportes"))
     st.sidebar.caption("Atención al cliente · Nexo Accesorios")
     try:
@@ -186,7 +187,7 @@ def main():
         show_notice()
         {"Registrar reclamo": render_registration, "Consultar reclamos": render_followup,
          "Importar CSV": render_import, "Alertas y automatización": lambda: render_automation(DB_PATH),
-         "Reportes": lambda: render_reports(DB_PATH)}[page]()
+         "Reportes": lambda: render_reports(DB_PATH), "Inicio e indicadores": lambda: render_indicators(DB_PATH)}[page]()
     except (sqlite3.Error, OSError):
         show_error("No se pudo completar la operación con la base de datos. Revisa el acceso y vuelve a consultar el caso antes de reintentar.")
 
