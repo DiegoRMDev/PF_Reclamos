@@ -1,0 +1,24 @@
+# Apariencia nativa de Streamlit.
+[theme]
+base = "light"
+font = "sans serif"
+baseRadius = "medium"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#2457A7"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#18324D"
+borderColor = "#D8E2EE"
+dataframeHeaderBackgroundColor = "#EAF0F8"
+
+[theme.light.sidebar]
+backgroundColor = "#EDF2F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#18324D"
+primaryColor = "#2457A7"
+
+[theme.dark]
+primaryColor = "#7CACF2"

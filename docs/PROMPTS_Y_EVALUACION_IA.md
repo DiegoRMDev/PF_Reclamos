@@ -20,6 +20,8 @@ En la segunda prueba compartida por el estudiante, v2 resumió y clasificó corr
 La prueba real de v3 está pendiente. Las pruebas controladas comprueban las reglas y la integración; no prueban que el modelo vaya a producir una redacción correcta en todos los casos.
 
 ## Datos y persistencia
+
+Actualización posterior a la comprobación real de cinco casos: versiones actuales analisis-v4, respuesta-v6, politicas-v5 y recurrencias-v4. Se mantienen las categorías, el modelo y los esquemas. Se refuerzan fidelidad al relato, preguntas pertinentes sin duplicados, límites de autorización y advertencia de seguridad prioritaria. Resultados de las versiones anteriores y limitaciones en RESULTADOS_PRUEBA_IA_5_CASOS.md; no atribuirles mejoras aún no evaluadas con la API real. El plan inicial de veinte casos fue sustituido por cinco por tiempo/cuota antes de ejecutar esta tanda.
 Se envían producto, descripción y existencia de número de pedido como booleano. Para responder se agregan estado, análisis, motivos confirmados y gestiones. No se envían automáticamente referencia del cliente, número de pedido real ni clave dentro del prompt. Los textos libres pueden contener datos introducidos por el operador: usar los casos de prueba del proyecto.
 
 Se guardan entrada, salida original, modelo, versión del prompt, fecha, duración y total de tokens comunicado por Groq. Las revisiones de motivos están en otra tabla y el texto editado se guarda separado del borrador. Generar otra vez crea un nuevo registro. La respuesta conserva la última edición revisada y un contador de revisión.

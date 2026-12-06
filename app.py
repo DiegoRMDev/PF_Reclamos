@@ -50,10 +50,13 @@ def render_registration():
 def render_import():
     """Presenta una plantilla y una vista previa antes de confirmar la importación."""
     st.subheader("Importar reclamos")
-    st.write("Descarga la plantilla y conserva sus seis encabezados. Se admite CSV UTF-8 con coma o punto y coma, hasta 500 reclamos y 1 MB.")
+    st.write("Carga varios reclamos usando la plantilla. Revisa la vista previa antes de confirmar.")
     st.download_button("Descargar plantilla CSV", data=csv_template(),
                        file_name="plantilla_reclamos.csv", mime="text/csv")
-    st.caption("Asigna un código único a cada reclamo en la plantilla. Si un código ya fue registrado, el sistema evitará cargarlo de nuevo y conservará su información. Un mismo pedido puede tener varios reclamos, cada uno con su propio código.")
+    st.caption("Los reclamos ya importados se omiten para evitar duplicados.")
+    with st.expander("Cómo preparar el archivo"):
+        st.write("Conserva los seis encabezados de la plantilla y asigna un código único a cada reclamo. Un mismo pedido puede tener varios reclamos con códigos diferentes.")
+        st.write("Guarda el archivo como CSV UTF-8, con coma o punto y coma. Máximo: 500 reclamos y 1 MB.")
     with st.expander("Productos y fecha de recepción"):
         st.write("Productos permitidos: " + ", ".join(PRODUCTOS) + ".")
         st.write("Si dejas vacía la fecha de recepción, se usará la fecha y hora en que cargues el archivo. Para registrar un reclamo recibido anteriormente, completa su fecha siguiendo el ejemplo de abajo. Todos los reclamos ingresan con estado Pendiente.")
@@ -104,6 +107,12 @@ def render_case_data(claim):
 def render_tracking(claim):
     """Registra acciones justificadas y conserva el historial de atención."""
     st.subheader("Seguimiento e historial")
+    if claim["estado"] == "Pendiente":
+        st.caption("Registra la primera gestión para iniciar la atención del reclamo.")
+    elif claim["estado"] == "En atención":
+        st.caption("Agrega una gestión o selecciona Resolver reclamo y describe la solución aplicada.")
+    else:
+        st.caption("El reclamo está resuelto. Si necesita nueva atención, puedes reabrirlo explicando el motivo.")
     actions = {
         "Pendiente": {"Iniciar atención": "En atención"},
         "En atención": {"Agregar observación": "En atención", "Resolver reclamo": "Resuelto"},
@@ -126,7 +135,7 @@ def render_tracking(claim):
             st.rerun()
     st.markdown("**Historial de atención**")
     history = get_history(DB_PATH, claim["id"])
-    st.dataframe([{"Fecha (Lima)": local_date(e["fecha"]), "Acción": e["accion"],
+    st.dataframe([{"Fecha": local_date(e["fecha"]), "Acción": e["accion"],
                    "Estado anterior": e["estado_anterior"] or "—", "Estado nuevo": e["estado_nuevo"],
                    "Observación": e["observacion"]} for e in history], hide_index=True, width="stretch")
 
@@ -150,9 +159,9 @@ def render_followup():
     """Combina búsqueda y filtros y permite abrir el historial de cada reclamo."""
     st.subheader("Consulta y seguimiento")
     search = st.text_input("Buscar por código, cliente, pedido, producto o descripción")
-    left, middle, right = st.columns(3)
-    state = left.selectbox("Estado", ("Todos", *ESTADOS))
-    start = middle.date_input("Recepción desde", value=None, format="DD/MM/YYYY")
+    state = st.selectbox("Estado", ("Todos", *ESTADOS))
+    left, right = st.columns(2)
+    start = left.date_input("Recepción desde", value=None, format="DD/MM/YYYY")
     end = right.date_input("Recepción hasta", value=None, format="DD/MM/YYYY")
     try:
         claims = list_claims(DB_PATH, search, state=None if state == "Todos" else state,
@@ -160,7 +169,7 @@ def render_followup():
     except ValueError as error:
         show_error(str(error))
         return
-    st.caption(f"Coincidencias: {len(claims)} · Fechas en hora de Lima")
+    st.caption(f"Coincidencias: {len(claims)}")
     if not claims:
         st.info("No hay reclamos que coincidan con la consulta.")
         return
@@ -178,10 +187,14 @@ def main():
     st.set_page_config(page_title="Nexo Accesorios · Reclamos", page_icon="📋", layout="wide")
     st.title("Nexo Accesorios")
     st.caption("Gestión de reclamos · Registro, seguimiento y asistencia con IA")
-    st.sidebar.title("Navegación")
-    page = st.sidebar.radio("Sección", ("Inicio e indicadores", "Registrar reclamo", "Consultar reclamos", "Importar CSV",
-                                         "Alertas y automatización", "Reportes"))
-    st.sidebar.caption("Atención al cliente · Nexo Accesorios")
+    with st.sidebar:
+        st.markdown("## Nexo Accesorios")
+        st.caption("GESTIÓN DE RECLAMOS")
+        st.divider()
+        st.markdown("**Menú principal**")
+        with st.container(border=True):
+            page = st.radio("Sección", ("Inicio e indicadores", "Registrar reclamo", "Consultar reclamos", "Importar CSV",
+                                        "Alertas y automatización", "Reportes"), label_visibility="collapsed")
     try:
         initialize(DB_PATH)
         show_notice()

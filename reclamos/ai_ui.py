@@ -1,13 +1,23 @@
 """Interfaz de asistencia: resultados sugeridos y revisión explícita del encargado."""
 import json
 import re
+import unicodedata
 
 import streamlit as st
 from reclamos.ai_client import AIError, read_settings
 from reclamos.ai_repository import confirm_categories, get_bundle, review_reply
 from reclamos.ai_service import analyze_claim, draft_reply
-from reclamos.feedback import show_error
+from reclamos.feedback import show_ai_error, show_error
 from reclamos.prompts import ANALYSIS_VERSION, CATEGORIES
+from reclamos.review_guidance import reply_review_tips
+
+
+def mentions_possible_hazard(description):
+    """Señala menciones para revisión humana; no determina si existe peligro real."""
+    normalized = "".join(c for c in unicodedata.normalize("NFKD", description.casefold())
+                         if not unicodedata.combining(c))
+    return bool(re.search(r"\b(chisp\w*|humo|hinchad\w*|sobrecalent\w*|quemadur\w*)\b|"
+                          r"\bolor\s+a\s+quemado\b|\bdescarga\s+electrica\b", normalized))
 
 
 def instruction_label(value, task="análisis"):
@@ -35,7 +45,7 @@ def render_ai(db_path, claim):
                 with st.spinner("Analizando el reclamo…"):
                     analyze_claim(db_path, claim["id"])
             except (AIError, ValueError) as error:
-                show_error(str(error))
+                show_ai_error(error)
                 analysis_failed = True
             else:
                 st.session_state["notice"] = "Análisis guardado. Revisa y confirma los motivos sugeridos."
@@ -44,11 +54,12 @@ def render_ai(db_path, claim):
         analysis, review, reply = bundle["analysis"], bundle["review"], bundle["reply"]
         if analysis:
             if analysis_failed:
-                st.warning("No se guardó un nuevo análisis. Lo que aparece abajo es el análisis anterior conservado, no el resultado del intento fallido.")
-            st.caption(instruction_label(analysis["prompt_version"]),
-                       help="Identifica las instrucciones usadas por la IA. No indica cuántas veces se ha analizado el reclamo.")
+                st.warning("No se guardó un nuevo análisis. Se muestra el análisis anterior conservado.")
+            with st.expander("Detalles del análisis"):
+                st.caption(instruction_label(analysis["prompt_version"]),
+                           help="Identifica las instrucciones usadas por la IA, no la cantidad de análisis.")
             if analysis["prompt_version"] != ANALYSIS_VERSION:
-                st.info("Este análisis guardado se generó con una versión anterior. Vuelve a analizar el reclamo para actualizarlo antes de generar otra respuesta.")
+                st.info("Hay una mejora del asistente disponible. Vuelve a analizar el reclamo antes de generar otra respuesta.")
             result = json.loads(analysis["resultado_json"])
             st.markdown("**Resumen sugerido**")
             st.text(result["resumen"])
@@ -79,7 +90,7 @@ def render_ai(db_path, claim):
                     with st.spinner("Preparando una respuesta…"):
                         draft_reply(db_path, claim["id"])
                 except (AIError, ValueError) as error:
-                    show_error(str(error))
+                    show_ai_error(error)
                 else:
                     st.session_state["notice"] = "Borrador guardado. Revísalo antes de utilizarlo."
                     st.rerun()
@@ -87,11 +98,22 @@ def render_ai(db_path, claim):
                 st.caption("Confirma los motivos para habilitar la respuesta sugerida.")
         if reply:
             st.markdown("**Respuesta sugerida**")
-            st.caption(instruction_label(reply["prompt_version"], "respuesta"),
-                       help="Identifica las instrucciones usadas para este borrador, no la cantidad de respuestas generadas.")
+            with st.expander("Detalles del borrador"):
+                st.caption(instruction_label(reply["prompt_version"], "respuesta"),
+                           help="Identifica las instrucciones usadas, no la cantidad de respuestas.")
             st.caption("Este texto no se envía automáticamente ni cambia el estado del reclamo.")
             if not analysis or reply["analisis_id"] != analysis["id"] or not review or reply["revision_motivos_id"] != review["id"]:
                 st.info("Este borrador corresponde a una clasificación anterior. Genera otro si los cambios afectan la respuesta.")
+            if mentions_possible_hazard(claim["descripcion"]):
+                st.warning("El relato menciona un posible riesgo. Revisa si corresponde indicar mantener suspendido el uso, no reconectar ni intentar reparar y solicitar revisión por personal autorizado. No condiciones esa orientación a una foto.")
+                st.caption("Este aviso ayuda a revisar el texto; no comprueba que la respuesta sea segura o esté completa.")
+            with st.expander("Guía para revisar esta respuesta"):
+                st.write("Comprueba que responda a lo relatado, aproveche los datos disponibles y no anuncie operaciones sin autorización.")
+                tips = reply_review_tips(json.loads(reply["entrada_json"]))
+                for category, tip in tips:
+                    st.markdown(f"**{category}**")
+                    st.write(tip)
+                st.caption("Esta guía usa los motivos confirmados al generar el borrador. No comprueba si el texto es correcto; la decisión corresponde al encargado.")
             with st.form(f"review_reply_{claim['id']}_{reply['id']}_{reply['revision']}"):
                 edited = st.text_area("Editar respuesta", value=reply["texto_revisado"] or reply["borrador_original"],
                                       height=240, max_chars=5000)

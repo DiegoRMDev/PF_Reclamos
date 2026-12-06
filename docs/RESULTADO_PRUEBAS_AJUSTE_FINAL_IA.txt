@@ -1,0 +1,115 @@
+test_category_rules_and_instruction_separation (test_ai.ClientTests.test_category_rules_and_instruction_separation) ... ok
+test_env_bom_precedence_and_repr_does_not_expose_key (test_ai.ClientTests.test_env_bom_precedence_and_repr_does_not_expose_key) ... ok
+test_error_diagnostics_do_not_echo_untrusted_codes_parameters_or_generation (test_ai.ClientTests.test_error_diagnostics_do_not_echo_untrusted_codes_parameters_or_generation) ... ok
+test_http_and_network_errors_do_not_echo_provider_or_key (test_ai.ClientTests.test_http_and_network_errors_do_not_echo_provider_or_key) ... ok
+test_http_failures_distinguish_format_model_auth_and_server_without_retry (test_ai.ClientTests.test_http_failures_distinguish_format_model_auth_and_server_without_retry) ... ok
+test_incomplete_and_malformed_outputs_are_rejected (test_ai.ClientTests.test_incomplete_and_malformed_outputs_are_rejected) ... ok
+test_no_key_or_unsupported_model_makes_no_request (test_ai.ClientTests.test_no_key_or_unsupported_model_makes_no_request) ... ok
+test_registered_order_is_not_accepted_as_missing_but_serial_number_is_allowed (test_ai.ClientTests.test_registered_order_is_not_accepted_as_missing_but_serial_number_is_allowed) ... ok
+test_strict_request_keeps_key_outside_prompt_and_preserves_metadata (test_ai.ClientTests.test_strict_request_keeps_key_outside_prompt_and_preserves_metadata) ... ok
+test_analysis_and_reply_share_recent_notes_without_repeating_registered_fields (test_ai.PersistenceTests.test_analysis_and_reply_share_recent_notes_without_repeating_registered_fields) ... ok
+test_case_change_during_generation_rejects_old_context (test_ai.PersistenceTests.test_case_change_during_generation_rejects_old_context) ... ok
+test_corrected_categories_do_not_change_original_analysis (test_ai.PersistenceTests.test_corrected_categories_do_not_change_original_analysis) ... ok
+test_edited_reply_is_separate_and_never_resolves_or_sends (test_ai.PersistenceTests.test_edited_reply_is_separate_and_never_resolves_or_sends) ... ok
+test_generation_failure_keeps_previous_analysis_and_case (test_ai.PersistenceTests.test_generation_failure_keeps_previous_analysis_and_case) ... ok
+test_http_rejection_keeps_original_analysis_review_reply_and_history (test_ai.PersistenceTests.test_http_rejection_keeps_original_analysis_review_reply_and_history) ... ok
+test_old_analysis_requires_regeneration_before_drafting (test_ai.PersistenceTests.test_old_analysis_requires_regeneration_before_drafting) ... ok
+test_prior_versions_remain_available_and_initialization_is_repeatable (test_ai.PersistenceTests.test_prior_versions_remain_available_and_initialization_is_repeatable) ... ok
+test_rejected_duplicate_request_keeps_previous_analysis (test_ai.PersistenceTests.test_rejected_duplicate_request_keeps_previous_analysis) ... ok
+test_reply_context_names_complaint_state_explicitly_and_marks_existing_order (test_ai.PersistenceTests.test_reply_context_names_complaint_state_explicitly_and_marks_existing_order) ... ok
+test_reply_requires_current_confirmed_analysis (test_ai.PersistenceTests.test_reply_requires_current_confirmed_analysis) ... ok
+test_analyze_confirm_edit_reply_and_preserve_state (test_ai_ui.AIUITests.test_analyze_confirm_edit_reply_and_preserve_state) ... 2026-12-06 01:47:28.665 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:30.890 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_error_shown_without_creating_analysis_or_changing_case (test_ai_ui.AIUITests.test_error_shown_without_creating_analysis_or_changing_case) ... 2026-12-06 01:47:31.530 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:31.936 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_failed_http_request_labels_the_preserved_old_analysis (test_ai_ui.AIUITests.test_failed_http_request_labels_the_preserved_old_analysis) ... 2026-12-06 01:47:32.156 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:32.404 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_concurrent_change_rejects_stale_result_and_marks_previous (test_analytics.AnalyticsTests.test_concurrent_change_rejects_stale_result_and_marks_previous) ... ok
+test_empty_period_and_invalid_ranges (test_analytics.AnalyticsTests.test_empty_period_and_invalid_ranges) ... ok
+test_exact_counts_resolution_average_and_reopening (test_analytics.AnalyticsTests.test_exact_counts_resolution_average_and_reopening) ... ok
+test_excel_and_json_use_same_immutable_capture_and_lima_dates (test_analytics.AnalyticsTests.test_excel_and_json_use_same_immutable_capture_and_lima_dates) ... ok
+test_excel_empty_capture_and_literal_text_are_valid (test_analytics.AnalyticsTests.test_excel_empty_capture_and_literal_text_are_valid) ... ok
+test_groq_recurrence_transport_uses_strict_schema_and_no_key_in_messages (test_analytics.AnalyticsTests.test_groq_recurrence_transport_uses_strict_schema_and_no_key_in_messages) ... ok
+test_insufficient_period_never_calls_api_and_empty_findings_valid (test_analytics.AnalyticsTests.test_insufficient_period_never_calls_api_and_empty_findings_valid) ... ok
+test_lima_inclusive_boundaries_and_filtered_overdue (test_analytics.AnalyticsTests.test_lima_inclusive_boundaries_and_filtered_overdue) ... ok
+test_only_latest_human_reasons_count_once_and_allow_multilabel (test_analytics.AnalyticsTests.test_only_latest_human_reasons_count_once_and_allow_multilabel) ... ok
+test_recurrence_context_is_bounded_and_omits_structured_customer_order (test_analytics.AnalyticsTests.test_recurrence_context_is_bounded_and_omits_structured_customer_order) ... ok
+test_recurrence_failure_and_unknown_codes_preserve_previous (test_analytics.AnalyticsTests.test_recurrence_failure_and_unknown_codes_preserve_previous) ... ok
+test_recurrence_original_review_and_old_results_preserved (test_analytics.AnalyticsTests.test_recurrence_original_review_and_old_results_preserved) ... ok
+test_recurrence_schema_rejects_duplicates_missing_evidence_and_extra_fields (test_analytics.AnalyticsTests.test_recurrence_schema_rejects_duplicates_missing_evidence_and_extra_fields) ... ok
+test_dashboard_empty_populated_and_invalid_period (test_analytics_ui.AnalyticsUITests.test_dashboard_empty_populated_and_invalid_period) ... 2026-12-06 01:47:33.678 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_old_recurrence_shows_update_notice_without_overwriting_or_calling_api (test_analytics_ui.AnalyticsUITests.test_old_recurrence_shows_update_notice_without_overwriting_or_calling_api) ... 2026-12-06 01:47:34.244 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:34.662 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_rate_limit_is_clear_keeps_previous_result_and_separates_support_details (test_analytics_ui.AnalyticsUITests.test_rate_limit_is_clear_keeps_previous_result_and_separates_support_details) ... 2026-12-06 01:47:34.820 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:35.101 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_recurrence_action_review_failure_and_tab_persistence (test_analytics_ui.AnalyticsUITests.test_recurrence_action_review_failure_and_tab_persistence) ... 2026-12-06 01:47:35.303 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:35.570 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_csv_preview_confirmation_reimport_and_invalid_file (test_app.AppTests.test_csv_preview_confirmation_reimport_and_invalid_file) ... 2026-12-06 01:47:36.099 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_each_tab_keeps_selection_on_rerun_without_changing_claim (test_app.AppTests.test_each_tab_keeps_selection_on_rerun_without_changing_claim) ... 2026-12-06 01:47:36.612 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:36.909 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:37.004 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:37.121 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:37.247 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:37.386 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:37.504 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_followup_notes_resolution_reopening_and_status_filter (test_app.AppTests.test_followup_notes_resolution_reopening_and_status_filter) ... 2026-12-06 01:47:37.634 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:37.904 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_invalid_registration_then_save_search_and_reopen (test_app.AppTests.test_invalid_registration_then_save_search_and_reopen) ... 2026-12-06 01:47:38.367 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:38.893 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_concurrent_scans_do_not_duplicate_alerts (test_automation.AutomationTests.test_concurrent_scans_do_not_duplicate_alerts) ... ok
+test_config_changes_only_new_and_reopened_deadlines (test_automation.AutomationTests.test_config_changes_only_new_and_reopened_deadlines) ... ok
+test_default_config_and_migration_are_repeatable_and_keep_claims (test_automation.AutomationTests.test_default_config_and_migration_are_repeatable_and_keep_claims) ... ok
+test_empty_and_concurrent_reports_are_valid_and_unique (test_automation.AutomationTests.test_empty_and_concurrent_reports_are_valid_and_unique) ... ok
+test_invalid_and_outdated_config_do_not_change_values (test_automation.AutomationTests.test_invalid_and_outdated_config_do_not_change_values) ... ok
+test_report_generated_manually_before_schedule_is_not_generated_again (test_automation.AutomationTests.test_report_generated_manually_before_schedule_is_not_generated_again) ... ok
+test_report_uses_lima_boundaries_and_remains_immutable (test_automation.AutomationTests.test_report_uses_lima_boundaries_and_remains_immutable) ... ok
+test_resolution_closes_alert_and_reopening_creates_separate_alert (test_automation.AutomationTests.test_resolution_closes_alert_and_reopening_creates_separate_alert) ... ok
+test_scan_boundary_excludes_resolved_and_preserves_cases_and_history (test_automation.AutomationTests.test_scan_boundary_excludes_resolved_and_preserves_cases_and_history) ... ok
+test_scan_error_rolls_back_partial_alerts_and_records_failure (test_automation.AutomationTests.test_scan_error_rolls_back_partial_alerts_and_records_failure) ... ok
+test_takeover_marks_interrupted_automatic_tasks_only (test_automation.AutomationTests.test_takeover_marks_interrupted_automatic_tasks_only) ... ok
+test_two_services_can_initialize_a_new_database_concurrently (test_automation.AutomationTests.test_two_services_can_initialize_a_new_database_concurrently) ... ok
+test_worker_applies_shorter_interval_without_changing_existing_deadlines (test_automation.AutomationTests.test_worker_applies_shorter_interval_without_changing_existing_deadlines) ... ok
+test_worker_leadership_staleness_restart_and_no_report_backfill (test_automation.AutomationTests.test_worker_leadership_staleness_restart_and_no_report_backfill) ... ok
+test_worker_schedule_runs_without_ui_and_does_not_repeat_tasks (test_automation.AutomationTests.test_worker_schedule_runs_without_ui_and_does_not_repeat_tasks) ... ok
+test_scan_config_reports_and_toasts_preserve_navigation_and_existing_data (test_automation_ui.AutomationUITests.test_scan_config_reports_and_toasts_preserve_navigation_and_existing_data) ... 2026-12-06 01:47:40.776 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:41.317 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_stale_service_and_viewing_all_tabs_never_runs_tasks (test_automation_ui.AutomationUITests.test_stale_service_and_viewing_all_tabs_never_runs_tasks) ... 2026-12-06 01:47:41.829 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:42.155 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:42.204 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 01:47:42.254 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_closure_reopening_preserves_previous_solution_and_renews_deadline (test_followup.FollowupTests.test_closure_reopening_preserves_previous_solution_and_renews_deadline) ... ok
+test_database_failure_rolls_back_state_and_history_together (test_followup.FollowupTests.test_database_failure_rolls_back_state_and_history_together) ... ok
+test_filters_use_lima_day_and_validate_range (test_followup.FollowupTests.test_filters_use_lima_day_and_validate_range) ... ok
+test_invalid_transitions_empty_notes_and_old_dates_do_not_change_case (test_followup.FollowupTests.test_invalid_transitions_empty_notes_and_old_dates_do_not_change_case) ... ok
+test_notes_keep_deadline_and_concurrent_version_is_rejected (test_followup.FollowupTests.test_notes_keep_deadline_and_concurrent_version_is_rejected) ... ok
+test_upgrade_from_exact_module_one_schema_keeps_data_and_ids (test_followup.FollowupTests.test_upgrade_from_exact_module_one_schema_keeps_data_and_ids) ... ok
+test_bad_headers_encoding_malformed_rows_and_size_are_rejected (test_importer.ImportTests.test_bad_headers_encoding_malformed_rows_and_size_are_rejected) ... ok
+test_dates_and_delimiters_and_multiline_descriptions (test_importer.ImportTests.test_dates_and_delimiters_and_multiline_descriptions) ... ok
+test_invalid_later_row_prevents_all_imports (test_importer.ImportTests.test_invalid_later_row_prevents_all_imports) ... ok
+test_repeated_id_in_same_file_is_skipped_but_same_order_is_allowed (test_importer.ImportTests.test_repeated_id_in_same_file_is_skipped_but_same_order_is_allowed) ... ok
+test_sql_failure_rolls_back_entire_import (test_importer.ImportTests.test_sql_failure_rolls_back_entire_import) ... ok
+test_template_import_and_reimport_keep_data_without_duplicates (test_importer.ImportTests.test_template_import_and_reimport_keep_data_without_duplicates) ... ok
+test_deadline_is_48_hours_from_utc_normalized_receipt (test_store.StoreTests.test_deadline_is_48_hours_from_utc_normalized_receipt) ... ok
+test_ids_unique_even_when_same_order_has_two_claims (test_store.StoreTests.test_ids_unique_even_when_same_order_has_two_claims) ... ok
+test_invalid_entries_are_not_saved (test_store.StoreTests.test_invalid_entries_are_not_saved) ... ok
+test_persists_after_reopening_and_initializing (test_store.StoreTests.test_persists_after_reopening_and_initializing) ... ok
+test_search_literal_case_insensitive_and_preserves_description (test_store.StoreTests.test_search_literal_case_insensitive_and_preserves_description) ... ok
+test_background_process_repeats_scans_without_any_page_open (test_worker_process.WorkerProcessTests.test_background_process_repeats_scans_without_any_page_open) ... ok
+
+----------------------------------------------------------------------
+Ran 79 tests in 21.079s
+
+OK

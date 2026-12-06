@@ -6,6 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY reclamos ./reclamos
 COPY app.py .
+COPY .streamlit ./.streamlit
 EXPOSE 8501
 # Inicia la interfaz; Compose limita el acceso al equipo local.
 CMD ["python", "-m", "streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]

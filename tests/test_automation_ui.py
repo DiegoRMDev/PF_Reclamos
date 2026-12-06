@@ -32,6 +32,10 @@ class AutomationUITests(unittest.TestCase):
             self.assertEqual(len(app.exception), 0)
             self.assertEqual(len(list_alerts(self.path)), 1)
             self.assertEqual(len(app.get("toast")), 1)
+            summaries = [frame.value for frame in app.dataframe if "Resumen" in frame.value.columns]
+            self.assertEqual(len(summaries), 1)
+            self.assertIn("Alertas nuevas: 1", summaries[0].iloc[0]["Resumen"])
+            self.assertNotIn("{", summaries[0].iloc[0]["Resumen"])
             next(b for b in app.button if b.label == "Revisar vencimientos ahora").click().run()
             self.assertEqual(len(list_alerts(self.path)), 1)
             app.session_state["automation_tabs"] = "Servicio y configuración"

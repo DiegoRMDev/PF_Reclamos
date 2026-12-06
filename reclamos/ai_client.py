@@ -199,7 +199,7 @@ class GroqClient:
             response = self.transport(ENDPOINT, headers={"Authorization": f"Bearer {key}"},
                                       json=payload, timeout=(10, 45), allow_redirects=False)
         except requests.exceptions.Timeout:
-            raise AIError("Groq tardó demasiado en responder. Tu reclamo sigue guardado; puedes reintentar.") from None
+            raise AIError("El asistente tardó demasiado en responder. Tus datos siguen guardados; puedes reintentar.") from None
         except requests.exceptions.RequestException:
             raise AIError("No se pudo conectar con Groq. Revisa tu conexión e inténtalo de nuevo.") from None
         status = response.status_code

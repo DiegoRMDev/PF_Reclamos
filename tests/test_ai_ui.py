@@ -8,13 +8,72 @@ from unittest.mock import Mock, patch
 
 from streamlit.testing.v1 import AppTest
 from reclamos.ai_client import AIError, DEFAULT_MODEL, GroqClient, Settings
-from reclamos.ai_service import analyze_claim
-from reclamos.ai_repository import get_bundle
+from reclamos.ai_service import analyze_claim, draft_reply
+from reclamos.ai_repository import confirm_categories, get_bundle
 from reclamos.prompts import ANALYSIS_VERSION, REPLY_VERSION
-from reclamos.store import initialize, register
+from reclamos.store import connect, initialize, register
 
 
 class AIUITests(unittest.TestCase):
+    def test_guidance_uses_confirmed_reasons_of_reply_and_preserves_original_after_changes(self):
+        with connect(self.path) as db:
+            db.execute("UPDATE reclamos SET producto = ?, descripcion = ? WHERE id = 1",
+                       ("Cámara web", "La cámara llegó tarde y con una grieta en el soporte."))
+        client = Mock(generate=Mock(side_effect=self.fixture))
+        analysis_id = analyze_claim(self.path, 1, client=client)
+        review_id = confirm_categories(self.path, 1, analysis_id,
+            ["Daño físico", "Entrega y retrasos"], expected_review_id=None)
+        draft_reply(self.path, 1, client=client)
+        before = get_bundle(self.path, 1)["reply"]
+        with patch.dict(os.environ, {"RECLAMOS_DB": str(self.path)}), \
+             patch("reclamos.ai_ui.read_settings", return_value=Settings("clave-ficticia")):
+            app = AppTest.from_file(str(self.app_path), default_timeout=20).run()
+            app.sidebar.radio[0].set_value("Consultar reclamos").run()
+            guide = next(e for e in app.expander if e.label == "Guía para revisar esta respuesta")
+            text = " ".join(w.value for w in guide.markdown)
+            self.assertIn("Daño físico", text)
+            self.assertIn("Entrega y retrasos", text)
+            self.assertNotIn("Cobros y reembolsos", text)
+            confirm_categories(self.path, 1, analysis_id, ["Producto incorrecto"], expected_review_id=review_id)
+            app.run()
+            guide = next(e for e in app.expander if e.label == "Guía para revisar esta respuesta")
+            text = " ".join(w.value for w in guide.markdown)
+            self.assertIn("Daño físico", text)
+            self.assertNotIn("Producto incorrecto", text)
+            self.assertTrue(any("clasificación anterior" in i.value for i in app.info))
+            self.assertEqual(get_bundle(self.path, 1)["reply"], before)
+            self.assertEqual(client.generate.call_count, 2)
+            self.assertEqual(len(app.exception), 0)
+
+    def test_possible_hazard_notice_does_not_rewrite_reply_or_change_save_flow(self):
+        with connect(self.path) as db:
+            db.execute("UPDATE reclamos SET descripcion = ? WHERE id = 1",
+                       ("El cargador emitió chispas; lo desconecté y dejé de usarlo.",))
+        client = Mock(generate=Mock(side_effect=self.fixture))
+        with patch.dict(os.environ, {"RECLAMOS_DB": str(self.path)}), \
+             patch("reclamos.ai_ui.read_settings", return_value=Settings("clave-ficticia")), \
+             patch("reclamos.ai_service.GroqClient", return_value=client):
+            app = AppTest.from_file(str(self.app_path), default_timeout=20).run()
+            app.sidebar.radio[0].set_value("Consultar reclamos").run()
+            app.session_state["claim_tabs_1"] = "Asistencia con IA"
+            app.run()
+            next(b for b in app.button if b.label == "Analizar reclamo con IA").click().run()
+            next(b for b in app.button if b.label == "Confirmar motivos").click().run()
+            next(b for b in app.button if b.label == "Generar respuesta sugerida").click().run()
+            original = get_bundle(self.path, 1)["reply"]["borrador_original"]
+            self.assertTrue(any("posible riesgo" in w.value for w in app.warning))
+            edited = next(t for t in app.text_area if t.label == "Editar respuesta")
+            self.assertEqual(edited.value, original)
+            edited.set_value("Según nos indica, hubo chispas. Mantenga suspendido el uso, no lo reconecte ni intente repararlo. Solicite revisión por personal autorizado.")
+            next(c for c in app.checkbox if c.label == "He revisado el contenido y las condiciones ofrecidas al cliente").check()
+            next(b for b in app.button if b.label == "Guardar respuesta revisada").click().run()
+            self.assertEqual(len(app.exception), 0)
+            after = get_bundle(self.path, 1)
+            self.assertEqual(after["reply"]["borrador_original"], original)
+            self.assertNotEqual(after["reply"]["texto_revisado"], original)
+            self.assertEqual(after["case"]["estado"], "Pendiente")
+            self.assertEqual(client.generate.call_count, 2)
+
     def assert_success_toast_once(self, app):
         """Cada guardado confirma una vez y no reaparece en la siguiente recarga."""
         self.assertEqual(len(app.get("toast")), 1)
@@ -140,8 +199,9 @@ class AIUITests(unittest.TestCase):
             app.run()
             next(b for b in app.button if b.label == "Analizar reclamo con IA").click().run()
             self.assertEqual(len(app.exception), 0)
-            self.assertIn("HTTP 400", app.error[0].value)
-            self.assertIn("json_validate_failed", app.error[0].value)
+            self.assertNotIn("HTTP", app.error[0].value)
+            self.assertTrue(any("HTTP 400" in t.value and "json_validate_failed" in t.value for t in app.text))
+            self.assertTrue(any(e.label == "Detalles para soporte" for e in app.expander))
             self.assertTrue(any("análisis anterior conservado" in w.value for w in app.warning))
             self.assertTrue(any("Instrucciones de análisis · versión 1" in c.value for c in app.caption))
             self.assertTrue(next(b for b in app.button if b.label == "Generar respuesta sugerida").disabled)

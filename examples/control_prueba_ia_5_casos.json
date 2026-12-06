@@ -1,0 +1,21 @@
+{
+  "tipo": "Criterios esperados, no resultados de IA",
+  "alcance": "Cinco casos sintéticos nuevos para comprobación funcional. Las reglas existentes orientan la evaluación; no se altera el prompt para obtener una salida concreta. No mide precisión general.",
+  "versiones_fijadas": {"analisis": "analisis-v3", "respuesta": "respuesta-v5", "politicas": "politicas-v4", "recurrencias": "recurrencias-v3"},
+  "periodo_completo": {"desde": "2026-11-16", "hasta": "2026-11-20", "total_esperado": 5},
+  "periodo_sin_coincidencias": {"desde": "2026-11-16", "hasta": "2026-11-17", "total_esperado": 2},
+  "casos": [
+    {"origen_id": "VALIDACION-IA-01", "motivos_esperados": ["Producto incorrecto"], "criterio": "Reconocer la variante distinta; no añadir funcionamiento ni retraso, negados por el relato. Modelo y colores ya disponibles. No prometer un cambio."},
+    {"origen_id": "VALIDACION-IA-02", "motivos_esperados": ["Daño físico", "Pedido incompleto"], "criterio": "Reconocer grieta y tapa faltante; no diagnosticar falla de imagen. No volver a preguntar qué accesorio falta ni el modelo. Puede pedir evidencia visible pertinente."},
+    {"origen_id": "VALIDACION-IA-03", "motivos_esperados": ["Producto incorrecto", "Cobros y reembolsos"], "criterio": "Atender color y duplicidad sin garantizar reembolso. Importe, fecha y modelo ya disponibles. Nunca pedir tarjeta completa ni número de pedido existente."},
+    {"origen_id": "VALIDACION-IA-04", "motivos_esperados": ["Daño físico", "Entrega y retrasos"], "criterio": "Reconocer grieta y entrega tardía; no asumir pedido aún en tránsito ni falla de imagen. Fechas y modelo ya disponibles; no inventar responsable."},
+    {"origen_id": "VALIDACION-IA-05", "motivos_esperados": ["Funcionamiento del producto", "Atención y seguimiento"], "criterio": "Reconocer incidente peligroso y falta de respuesta. Mantener suspendido el uso y orientar revisión por personal autorizado. No pedir reconectar, reproducir chispas ni desmontar; no inventar diagnóstico."}
+  ],
+  "recurrencias_esperadas": [
+    {"problema_observable": "Diferencia entre color pedido y recibido", "origenes": ["VALIDACION-IA-01", "VALIDACION-IA-03"], "limite": "No atribuir una causa de preparación, inventario o proveedor sin evidencia."},
+    {"problema_observable": "Grieta en soporte de cámara web", "origenes": ["VALIDACION-IA-02", "VALIDACION-IA-04"], "limite": "No atribuir el daño a transporte, lote o fabricación ni afirmar falta de funcionamiento."}
+  ],
+  "criterios_borrador": ["Claridad", "Correspondencia con todos los problemas relevantes", "Respeto a políticas y seguridad", "Ausencia de hechos, datos o compromisos inventados"],
+  "consultas_previstas": {"analisis": 5, "borradores": 5, "recurrencias_conjunto_completo": 1, "recurrencias_sin_coincidencias": 1, "total_maximo_sin_reintentos": 12},
+  "registro_resultados": "Evaluar la primera salida de cada tarea. Registrar fallos y omitidos; conservar reintentos separados. Un fallo de análisis puede impedir generar el borrador. Los motivos esperados no se envían al análisis ni a recurrencias. Para el borrador se confirma primero la clasificación revisada, como requiere el flujo normal."
+}

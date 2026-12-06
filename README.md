@@ -26,11 +26,11 @@ Mantener ambos procesos iniciados. El worker no necesita clave de IA.
 
 ## Pruebas de lógica
 
-El ajuste actual de recurrencias se aplica según [docs/CRITERIOS_RECURRENCIAS.md](docs/CRITERIOS_RECURRENCIAS.md). La suite tiene 78 pruebas; el resultado original del módulo 5 conserva su evidencia de 77 pruebas. La documentación de los ajustes previos se mantiene como evidencia de desarrollo.
+El ajuste actual de recurrencias se aplica según [docs/CRITERIOS_RECURRENCIAS.md](docs/CRITERIOS_RECURRENCIAS.md). La suite tiene 79 pruebas; el resultado original del módulo 5 conserva su evidencia de 77 pruebas. La documentación de los ajustes previos se mantiene como evidencia de desarrollo.
 ```powershell
 python -m unittest discover -s tests -v
 ```
-Instalar requirements.txt antes de ejecutar la suite completa. Las 78 pruebas incluyen los módulos anteriores, asistencia con respuestas controladas, fallos de API y revisión humana. Verifican el proceso automático real con base temporal y sin navegador, concurrencia, indicadores, límites de fechas en Lima, clasificación revisada, persistencia de recurrencias, navegación y XLSX basado en la captura histórica. No hacen consultas reales a Groq ni demuestran precisión semántica del modelo. No sustituyen la comprobación visual, la apertura en Excel ni la evaluación con casos reservados.
+Instalar requirements.txt antes de ejecutar la suite completa. Las 79 pruebas incluyen los módulos anteriores, asistencia con respuestas controladas, fallos de API y revisión humana. Verifican el proceso automático real con base temporal y sin navegador, concurrencia, indicadores, límites de fechas en Lima, clasificación revisada, persistencia de recurrencias, navegación y XLSX basado en la captura histórica. No hacen consultas reales a Groq ni demuestran precisión semántica del modelo. No sustituyen la comprobación visual, la apertura en Excel ni la evaluación con casos reservados.
 
 ## Docker
 Con Docker Desktop iniciado y .env creado desde .env.example, desde esta carpeta (el archivo debe existir incluso si la clave está vacía):
