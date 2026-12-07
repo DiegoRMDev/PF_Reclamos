@@ -1,3 +1,5 @@
 ﻿origen_id,referencia_cliente,pedido,producto,descripcion,recibido_en
-EXT-001,CLI-002,PED-002,Mouse,Recibí un mouse con cable y pedí uno inalámbrico.,
-EXT-002,CLI-003,PED-003,Audífonos,Uno de los audífonos no emite sonido al conectarlo.,
+EJEMPLO-001,CLI-DEMO-01,PED-DEMO-01,Teclado,Solicité el teclado T80 en blanco y recibí el mismo modelo en negro. Las teclas funcionan correctamente.,
+EJEMPLO-002,CLI-DEMO-02,PED-DEMO-02,Mouse,Pedí el mouse M45 negro y recibí uno blanco. Solicito revisar la diferencia de color.,
+EJEMPLO-003,CLI-DEMO-03,PED-DEMO-03,Audífonos,En los audífonos A20 uno de los lados se queda sin sonido durante la reproducción. No hay daño visible.,
+EJEMPLO-004,CLI-DEMO-04,PED-DEMO-04,Audífonos,Uno de los lados de los audífonos A30 no emite sonido al reproducir audio. El otro lado sí se escucha.,

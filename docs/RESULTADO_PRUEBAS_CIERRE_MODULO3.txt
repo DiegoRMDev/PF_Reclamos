@@ -1,7 +1,0 @@
-Actualización: cierre de implementación del módulo 3.
-Comando: .venv/Scripts/python.exe -m unittest discover -s tests -v
-Resultado observado: Ran 38 tests in 3.869s / OK / código de salida 0.
-Incluye AppTest: pestañas, ubicación de formularios, generación, confirmación,
-edición revisada, originales conservados, seguimiento, resolución y reapertura.
-Las consultas de IA están simuladas. No mide precisión ni cumplimiento real del modelo.
-No se ejecutó Docker ni pipeline remoto. Inspección visual y prueba real pendientes.

@@ -2,6 +2,7 @@
 import csv
 from datetime import datetime
 import io
+from pathlib import Path
 
 from reclamos.store import connect, insert_claim, text_field, utc_now, validate_claim
 
@@ -11,13 +12,8 @@ MAX_ROWS = 500
 
 
 def csv_template():
-    """Ofrece un ejemplo UTF-8; la recepción vacía usa la hora de carga."""
-    output = io.StringIO(newline="")
-    writer = csv.writer(output)
-    writer.writerow(COLUMNS)
-    writer.writerow(("EXT-001", "CLI-002", "PED-002", "Mouse", "Recibí un mouse con cable y pedí uno inalámbrico.", ""))
-    writer.writerow(("EXT-002", "CLI-003", "PED-003", "Audífonos", "Uno de los audífonos no emite sonido al conectarlo.", ""))
-    return output.getvalue().encode("utf-8-sig")
+    """La descarga y el archivo de ejemplo comparten una única plantilla."""
+    return (Path(__file__).resolve().parents[1] / "examples" / "plantilla_reclamos.csv").read_bytes()
 
 
 def parse_csv(payload, *, now=None):

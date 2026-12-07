@@ -1,8 +1,0 @@
-Comando: .venv/Scripts/python.exe -m unittest discover -s tests -v
-Resultado observado: Ran 44 tests in 4.834s / OK / código de salida 0.
-Comprobaciones nuevas: toast de éxito con duración 5, consumo una sola vez,
-sin bloque success permanente; error con duración 6 y explicación; pestaña conservada;
-análisis y borrador reciben las mismas cinco gestiones recientes y acotadas.
-Mantiene los recorridos de registro, CSV, seguimiento y revisión de IA.
-Pruebas con respuestas controladas. No miden calidad semántica del modelo real.
-Prueba real de analisis-v3/respuesta-v5 y observación visual de toasts pendientes.

@@ -1,6 +1,6 @@
 """Comprueba validación completa, duplicados y atomicidad de la carga CSV."""
 import csv
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import io
 from pathlib import Path
 import sqlite3
@@ -19,6 +19,8 @@ class ImportTests(unittest.TestCase):
         self.path = Path(self.temp.name) / "claims.db"
         self.at = datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
         initialize(self.path)
+        sample = list(csv.DictReader(io.StringIO(csv_template().decode("utf-8-sig"))))
+        self.template_at = max([self.at] + [datetime.fromisoformat(r["recibido_en"]).astimezone(timezone.utc) for r in sample if r["recibido_en"]]) + timedelta(days=1)
 
     def file(self, rows, delimiter=","):
         # Construye archivos reales con comillas y saltos de línea escapados por csv.
@@ -32,15 +34,15 @@ class ImportTests(unittest.TestCase):
         return (origin, "CLI-001", "PED-001", "Teclado", description, received)
 
     def test_template_import_and_reimport_keep_data_without_duplicates(self):
-        initial = import_csv(self.path, csv_template(), now=self.at)
-        self.assertEqual(len(initial["created"]), 2)
+        initial = import_csv(self.path, csv_template(), now=self.template_at)
+        self.assertEqual(len(initial["created"]), 4)
         claim = list_claims(self.path)[0]
         update_status(self.path, claim["id"], "En atención", "Se inició la revisión.",
-                      expected_version=0, now=self.at)
-        again = import_csv(self.path, csv_template(), now=self.at)
+                      expected_version=0, now=self.template_at)
+        again = import_csv(self.path, csv_template(), now=self.template_at)
         self.assertEqual(again["created"], [])
-        self.assertEqual(len(again["skipped"]), 2)
-        self.assertEqual(len(list_claims(self.path)), 2)
+        self.assertEqual(len(again["skipped"]), 4)
+        self.assertEqual(len(list_claims(self.path)), 4)
         self.assertEqual(list_claims(self.path)[0]["estado"], "En atención")
 
     def test_repeated_id_in_same_file_is_skipped_but_same_order_is_allowed(self):
@@ -92,6 +94,6 @@ class ImportTests(unittest.TestCase):
 
         with patch("reclamos.importer.insert_claim", side_effect=fail_second):
             with self.assertRaises(sqlite3.OperationalError):
-                import_csv(self.path, csv_template(), now=self.at)
+                import_csv(self.path, csv_template(), now=self.template_at)
         self.assertEqual(list_claims(self.path), [])
         self.assertEqual(get_history(self.path, 1), [])

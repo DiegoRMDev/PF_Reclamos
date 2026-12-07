@@ -1,6 +1,0 @@
-﻿origen_id,referencia_cliente,pedido,producto,descripcion,recibido_en
-VALIDACION-IA-01,CLI-VAL-01,PED-VAL-01,Teclado,"Solicité el teclado T80 en color blanco y recibí el mismo modelo en negro. Todas las teclas responden bien y el pedido llegó en la fecha acordada. Necesito que revisen la diferencia de color.",2026-11-16T10:00:00-05:00
-VALIDACION-IA-02,CLI-VAL-02,PED-VAL-02,Cámara web,"La cámara web W220 llegó con una grieta en el soporte. La imagen se ve correctamente. Además falta la tapa de privacidad que figuraba incluida en la compra.",2026-11-17T10:00:00-05:00
-VALIDACION-IA-03,CLI-VAL-03,PED-VAL-03,Mouse,"Pedí el mouse M45 en color negro y recibí uno blanco. Además veo dos cargos de S/ 79 por esta única compra, ambos con fecha 17 de noviembre. Solicito revisar el color recibido y la duplicidad del cobro.",2026-11-18T10:00:00-05:00
-VALIDACION-IA-04,CLI-VAL-04,PED-VAL-04,Cámara web,"El soporte de la cámara web W300 tiene una grieta. Puedo usarla y la imagen funciona normalmente. La entrega estaba acordada para el 16 de noviembre, pero el paquete llegó el 19 de noviembre.",2026-11-19T10:00:00-05:00
-VALIDACION-IA-05,CLI-VAL-05,PED-VAL-05,Cargador,"El cargador C65 emitió chispas cuando lo conecté. Lo desconecté y dejé de usarlo. Escribí dos veces a atención al cliente sobre este problema y no he recibido respuesta.",2026-11-20T10:00:00-05:00
